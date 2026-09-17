@@ -1,0 +1,5 @@
+# The two halves are their own git repositories, fetched by clone.sh
+hardware/
+software/
+
+.DS_Store
