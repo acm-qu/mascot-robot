@@ -1,0 +1,100 @@
+# Mascot robot — ACMO
+
+ACMO is the mascot robot of the ACM student chapter at Qatar University: a
+tablet for a face on a small two-wheeled chassis. Say its name and it looks up,
+listens, and talks back — with a face that acts out every sentence.
+
+```
+        ┌──────────────────────── tablet ────────────────────────┐
+        │  ACMO face app (Kotlin)                                 │
+        │  "hey ACMO" ─▶ record ─▶ Gemini transcribe ─▶ Gemini    │
+        │  flash-lite ─▶ [feeling + text]… ─▶ face + voice        │
+        └───────────────────────┬─────────────────────────────────┘
+                                │  (future: GET /move?name=spin_right)
+        ┌───────────────────────┴───── chassis ───────────────────┐
+        │  ESP32 DevKit v1 ── two IBT-2 bridges ── two wheels      │
+        │  own Wi-Fi AP, joystick web page, named moves over HTTP  │
+        └─────────────────────────────────────────────────────────┘
+```
+
+The project is two git repositories, one per half, which this workspace holds
+side by side:
+
+| Half | Repository | What it is |
+| --- | --- | --- |
+| `hardware/` | [acm-qu/mascot-robot-hardware](https://github.com/acm-qu/mascot-robot-hardware) | Arduino firmware for the ESP32 that drives the wheels |
+| `software/` | [acm-qu/mascot-robot-software](https://github.com/acm-qu/mascot-robot-software) | The Android app that is the face |
+
+They are independent today: the face talks to Gemini, the wheels are driven
+from a browser (or `curl`) on the ESP32's own network. The firmware already
+exposes named moves (`/move?name=spin_right&ms=800`), which is the hook for the
+face app to make the robot move when it feels like it.
+
+## Getting started
+
+```sh
+./clone.sh          # clones hardware/ and software/ next to this file (skips what is there)
+```
+
+**Wheels** — open `hardware/wheel-control/wheel-control.ino` in the Arduino IDE
+(board *DOIT ESP32 DEVKIT V1*, upload speed 115200), upload, join the
+`mascot-robot` Wi-Fi and open `http://192.168.4.1`. Everything else — wiring,
+the math, the safety model, the HTTP API — is in
+[`hardware/wheel-control/README.md`](hardware/wheel-control/README.md).
+
+**Face** — open `software/` in Android Studio, put a Gemini key in
+`software/local.properties` (`GEMINI_API_KEY=…`), build and install on the
+tablet. Details, the reply format and tuning are in
+[`software/README.md`](software/README.md).
+
+## Layout
+
+```
+mascot-robot/
+├── clone.sh                          fetches both halves
+├── LICENSE                           MIT
+│
+├── hardware/                         ── repo: mascot-robot-hardware ──
+│   ├── docs/                         board photos
+│   └── wheel-control/                one Arduino sketch = one folder
+│       ├── wheel-control.ino         the file you open and upload: shared globals, setup(), loop(), failsafe
+│       ├── config.h                  pins, tuning, Wi-Fi credentials -- the only file to edit
+│       ├── mixing.ino                stick position -> two wheel speeds (deadzone, arcade mix, PWM, slew)
+│       ├── moves.ino                 named moves: forward, spin_right, slight_left, ... one row each
+│       ├── web.ino                   the access point and the HTTP routes
+│       ├── page.h                    the joystick web page, compiled into flash
+│       ├── wheels.ino                the two H-bridges: the only code that touches a pin
+│       └── README.md
+│
+└── software/                         ── repo: mascot-robot-software ──
+    ├── app/src/main/java/com/acmqu/acmo/
+    │   ├── MainActivity.kt           the one screen: kiosk mode, mic permission, tap gestures
+    │   ├── Brain.kt                  state machine: IDLE -> LISTENING -> THINKING -> SPEAKING -> IDLE
+    │   ├── face/                     FaceView (Canvas), Expression (the 8 faces), FaceTheme
+    │   ├── voice/                    MicPipeline (wake word + prompt capture), WakeWord, Speaker (TTS), Wav
+    │   ├── gemini/                   GeminiClient (transcribe + reply), Personality, Reply
+    │   └── settings/                 Settings (prefs) and the SettingsPanel card
+    ├── app/src/main/res/             layouts, the JetBrains Mono font, colours, launcher icon
+    ├── app/src/main/assets/model-en-us/   the Vosk wake-word model, downloaded at build time
+    ├── app/src/test/                 unit tests
+    ├── app/build.gradle.kts          API key -> BuildConfig; the model download task
+    └── README.md
+```
+
+## How a conversation happens
+
+1. **Idle.** The face blinks and glances around. A Vosk recogniser on the
+   tablet listens for "ACMO" — strictly, for the sound-alikes its small
+   vocabulary can produce — with a grammar that ignores everything else.
+2. **Wake.** The face goes *excited* and the same microphone stream becomes the
+   prompt recording. It stops after about a second of silence.
+3. **Think.** The recording goes to `gemini-3.5-transcribe`; the transcript goes
+   to `gemini-3.5-flash-lite` with ACMO's personality and a JSON schema whose
+   `feeling` enum is exactly the face's eight expressions.
+4. **Speak.** Each segment sets the face and is read by Android's text-to-speech;
+   the mouth animates while there is sound. Then back to idle, with the
+   conversation remembered for ten minutes.
+
+## License
+
+MIT, for this workspace and both halves — see the `LICENSE` in each.
