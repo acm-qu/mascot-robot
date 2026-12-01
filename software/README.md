@@ -193,9 +193,8 @@ in a wake-word conversation waits for it to end; *Say now* ends it.
 
 **Tags.** A word in square brackets is an ElevenLabs v3 *audio tag*: direction
 for the voice, not text to say — `[whispers] Come closer. [sighs] Never mind.`
-whispers, then sighs. A line with any tag goes to the expressive `eleven_v3`
-model, which starts about a second later than `eleven_flash_v2_5`; a plain line
-stays on Flash. A tag that names a face changes the face too, at the moment the
+whispers, then sighs. Every line goes to the expressive `eleven_v3` model
+(`elevenlabs.model` in `acmo.conf`), tagged or not. A tag that names a face changes the face too, at the moment the
 voice gets there, so the face you picked in the console is only the face
 until the first one — or not at all, if the line opens with one. Each face
 answers to its name and three more words (the row under the pills in the

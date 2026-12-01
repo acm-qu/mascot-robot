@@ -20,8 +20,8 @@ import java.util.concurrent.TimeUnit
  * 16-bit PCM -- exactly what [AudioOut] plays, so nothing is decoded but base64 -- and hands the
  * bytes to a [Sink] chunk by chunk as they arrive, on OkHttp's thread, each chunk preceded by
  * where in the audio the characters it speaks begin. That timing is how a `[tag]` in the text
- * changes the face at the right moment. The first chunk is usually heard within half a second
- * from the fast model, within two from the expressive one.
+ * changes the face at the right moment. Every line goes to [MODEL] (eleven_v3), whose first chunk
+ * is usually heard within one to two seconds.
  *
  * The client keeps its TLS connection to ElevenLabs alive between lines, so
  * only the first line after a few minutes' quiet pays for the handshake.
@@ -88,16 +88,11 @@ class ElevenLabs(
     }
 
     /**
-     * Starts streaming [text] into [sink]. An [expressive] line goes to the v3 model, which reads a
-     * `[tag]` as direction; a plain one to the fast model, which would read it out loud. Cancel the
-     * returned call to stop; the sink then hears nothing more. [previous] is what was said just
-     * before, when [text] continues it -- ElevenLabs uses it to carry the intonation across.
+     * Starts streaming [text] into [sink]; a `[tag]` in it is direction for the voice. Cancel the
+     * returned call to stop; the sink then hears nothing more. No previous_text: eleven_v3 answers 400 to it.
      */
-    fun stream(text: String, sink: Sink, expressive: Boolean = false, previous: String = ""): Call {
-        val model = if (expressive) EXPRESSIVE_MODEL else FAST_MODEL
-        val json = JSONObject().put("text", text).put("model_id", model)
-        if (previous.isNotEmpty()) json.put("previous_text", previous)
-        val body = json.toString()
+    fun stream(text: String, sink: Sink): Call {
+        val body = JSONObject().put("text", text).put("model_id", MODEL).toString()
         val request = Request.Builder()
             .url(url)
             .header("xi-api-key", apiKey)
@@ -122,7 +117,7 @@ class ElevenLabs(
                         sink.fail("ElevenLabs ${r.code}: $why")
                         return
                     }
-                    Log.d(TAG, "${r.protocol} ${r.code} $model")
+                    Log.d(TAG, "${r.protocol} ${r.code} $MODEL")
                     val reader = r.body?.charStream()?.buffered() ?: run {
                         if (!call.isCanceled()) sink.finish()
                         return
@@ -206,11 +201,8 @@ class ElevenLabs(
         private const val TAG = "ElevenLabs"
         const val BASE_URL = "https://api.elevenlabs.io"
 
-        /** The lowest-latency model (about 75 ms), 32 languages including Arabic. Reads a `[tag]` out loud. */
-        val FAST_MODEL: String = AcmoConfig.string("elevenlabs.fast_model")
-
-        /** Eleven v3: takes a `[tag]` as direction for the voice. Starts about a second later than [FAST_MODEL]. */
-        val EXPRESSIVE_MODEL: String = AcmoConfig.string("elevenlabs.expressive_model")
+        /** Eleven v3 for every line: takes a `[tag]` as direction for the voice. */
+        val MODEL: String = AcmoConfig.string("elevenlabs.model")
 
         /** Raw 24 kHz mono 16-bit PCM -- AudioOut's rate, so the timing's bytes and the player's agree; available on every tier. */
         const val OUTPUT_FORMAT = "pcm_${AudioOut.SAMPLE_RATE}"

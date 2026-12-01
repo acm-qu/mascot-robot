@@ -100,7 +100,7 @@ class ElevenLabsTest {
     private fun pcm(size: Int, seed: Int = 0) = ByteArray(size) { ((it + seed) % 251).toByte() }
 
     @Test
-    fun `asks for the line on the timestamps endpoint, from the fast model unless expressive`() {
+    fun `asks for the line on the timestamps endpoint, always from eleven_v3`() {
         server.enqueue(MockResponse().setBody(""))
         server.enqueue(MockResponse().setBody(""))
         val plain = RecordingSink()
@@ -113,10 +113,11 @@ class ElevenLabsTest {
         assertTrue(r.getHeader("Content-Type")!!.startsWith("application/json"))
         val body = JSONObject(r.body.readUtf8())
         assertEquals("Hello there", body.getString("text"))
-        assertEquals("eleven_flash_v2_5", body.getString("model_id"))
+        assertEquals("eleven_v3", body.getString("model_id"))
+        assertTrue(!body.has("previous_text"))
 
         val tagged = RecordingSink()
-        client().stream("[sad] Hello there", tagged, expressive = true)
+        client().stream("[sad] Hello there", tagged)
         assertTrue(tagged.done.await(5, TimeUnit.SECONDS))
         val body2 = JSONObject(server.takeRequest().body.readUtf8())
         assertEquals("[sad] Hello there", body2.getString("text"))

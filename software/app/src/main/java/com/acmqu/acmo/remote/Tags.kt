@@ -34,7 +34,7 @@ object Tags {
     /** A bracketed word: one to forty characters, no brackets or line breaks inside. */
     private val TAG = Regex("""\[([^\[\]\r\n]{1,40})\]""")
 
-    /** Whether [text] has any tag at all, face or voice only: such a line goes to the expressive model. */
+    /** Whether [text] has any tag at all, face or voice only. */
     fun hasTags(text: String): Boolean = TAG.containsMatchIn(text)
 
     /** The face tags of [text], in order. [FaceTag.index] is counted in code points, the way ElevenLabs counts characters. */

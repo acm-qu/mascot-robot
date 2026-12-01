@@ -78,7 +78,7 @@ Each request thread hops to the main thread through `onMain` and waits for the r
 
 ## Gotchas
 
-- **Tag words exist in two places.** `app/.../remote/Tags.kt` (`EXTRAS`) is the source of truth; `remote/lib/acmo.ts` (`FEELINGS`, `TAG_WORDS`) mirrors it. `npm run lint` fails when they disagree, so change both. A line containing any `[tag]` goes to `eleven_v3`; a plain line goes to `eleven_flash_v2_5`.
+- **Tag words exist in two places.** `app/.../remote/Tags.kt` (`EXTRAS`) is the source of truth; `remote/lib/acmo.ts` (`FEELINGS`, `TAG_WORDS`) mirrors it. `npm run lint` fails when they disagree, so change both. Every ElevenLabs line, tagged or not, goes to `eleven_v3` (`elevenlabs.model`); it rejects `previous_text`, so none is sent.
 - **Unit tests run on the JVM.** `unitTests.isReturnDefaultValues = true` makes `android.util.Log` a no-op, and a real `org.json` replaces Android's stub. `RemoteServer` and `ElevenLabs` are tested against `MockWebServer`. Keep new logic testable this way by pulling pure functions out of Android classes, as `Tags`, `Line`, `FaceCues`, `MouthGate`, `LiveMessage`, and `WakeWord` already do.
 - **Toolchain is pinned** for Android Studio 2025.2: AGP 8.13.2, Kotlin 2.2.21, compile/target SDK 36, min SDK 24, Java 17. Do not bump AndroidX to versions that need SDK 37 or AGP 9. All versions are in `gradle/libs.versions.toml`.
 - **`jserialcomm` is unused.** It is a declared dependency, but nothing in `app/` uses it; `RobotLink` uses Android's `UsbManager` directly.

@@ -47,7 +47,7 @@ class GreetingsTest {
     }
 
     @Test
-    fun `no line has an audio tag, so all go to the fast model`() {
+    fun `no line has an audio tag`() {
         for (line in all) assertFalse(line.text, Tags.hasTags(line.text))
     }
 

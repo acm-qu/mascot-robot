@@ -11,8 +11,8 @@ import kotlin.random.Random
  * Gemini-written greetings come later (see the face presence design, section 8).
  *
  * Every line ends by inviting "hey ACMO", because a greeting does not listen: the wake word is
- * still the way into a conversation. No line has a `[tag]`, so each goes to ElevenLabs' fast model
- * and starts in well under a second. Rewrite the lines freely; nothing else depends on their wording.
+ * still the way into a conversation. No line has a `[tag]`: the face is the one the greeting picks.
+ * Rewrite the lines freely; nothing else depends on their wording.
  */
 object Greetings {
     val ONE: List<Line> = listOf(

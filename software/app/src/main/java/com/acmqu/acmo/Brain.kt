@@ -439,7 +439,6 @@ class Brain(
         // The ElevenLabs voice.
         private val text = StringBuilder()          // Gemini's transcript so far
         private var sent = 0                        // how much of it has been handed out as pieces
-        private val spoken = StringBuilder()        // the pieces handed out, for ElevenLabs' continuity
         private var sentences = 0                   // sentences in those pieces
         private val pending = ArrayDeque<String>()  // pieces waiting for the one ahead to download
         private var call: Call? = null              // the piece downloading
@@ -530,11 +529,8 @@ class Brain(
             // The piece's first sentence takes its face where the piece starts; any after it, at their pauses.
             if (first > 0) faces.getOrNull(first)?.let { cueVoice(o, base, it) }
             val cues = FaceCues(pauses.mapIndexedNotNull { i, at -> faces.getOrNull(first + 1 + i)?.let { FaceTag("", at, it) } })
-            val previous = spoken.toString()
-            if (spoken.isNotEmpty()) spoken.append(' ')
-            spoken.append(piece)
             Log.i(TAG, "reply piece at ${base / AudioOut.BYTES_PER_MS} ms: \"$piece\"")
-            call = el.stream(piece, previous = previous, sink = object : ElevenLabs.Sink {
+            call = el.stream(piece, sink = object : ElevenLabs.Sink {
                 override fun timed(atByte: LongArray) {
                     for (c in cues.feed(atByte)) cueVoice(o, base + c.atByte, c.feeling)
                 }
@@ -765,13 +761,12 @@ class Brain(
         val text = entry.line.text
         val tags = Tags.faces(text)
         val opening = Tags.opening(text) ?: entry.line.feeling
-        val expressive = Tags.hasTags(text)
         setFace(opening)
-        Log.i(TAG, "line #${entry.id} (${opening.label}${if (expressive) ", expressive" else ""}): \"$text\"")
+        Log.i(TAG, "line #${entry.id} (${opening.label}): \"$text\"")
         // The player is made here, on the main thread, so the socket thread only ever feeds this one.
         val o = player()
         val cues = FaceCues(tags)
-        call = voice.stream(text, expressive = expressive, sink = object : ElevenLabs.Sink {
+        call = voice.stream(text, sink = object : ElevenLabs.Sink {
             private var fed = 0   // characters timed so far; OkHttp's thread only
 
             override fun timed(atByte: LongArray) {

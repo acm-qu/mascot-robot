@@ -48,7 +48,7 @@ class AcmoConfigTest {
     /** Reads every config-backed value from the real acmo.conf, so a typo there fails here and not on the tablet. */
     @Test
     fun `the real acmo conf has every key the app reads`() {
-        listOf(Personality.MODEL, Personality.VOICE, ElevenLabs.FAST_MODEL, ElevenLabs.EXPRESSIVE_MODEL, ElevenLabs.DEFAULT_VOICE_ID)
+        listOf(Personality.MODEL, Personality.VOICE, ElevenLabs.MODEL, ElevenLabs.DEFAULT_VOICE_ID)
             .forEach { assertTrue(it.isNotBlank()) }
         assertTrue(Personality.END_OF_SPEECH_MS > 0)
         assertTrue(Brain.MEMORY_MS > 0 && Brain.MAX_LISTEN_MS > 0 && Brain.REPLY_TIMEOUT_MS > 0)
