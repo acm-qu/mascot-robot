@@ -445,8 +445,9 @@ class Brain(
     private fun newReply(): Reply {
         dropReply()
         onError?.invoke(null)
-        // Gemini's own voice unless acmo.conf asks for ElevenLabs and ElevenLabs can say it.
-        val elevenVoice = ELEVEN_VOICE && eleven != null && !eleven.limited
+        // The voice acmo.conf asks for. No switch to Gemini's voice after a 429: that exchange fails, and so
+        // does the next, until ElevenLabs answers again (the settings card shows it).
+        val elevenVoice = ELEVEN_VOICE && eleven != null
         // Its connection opens while the person talks, not after: ~0.3-1 s on the tablet's Wi-Fi.
         if (elevenVoice) eleven?.warm()
         return Reply(elevenVoice).also { reply = it }

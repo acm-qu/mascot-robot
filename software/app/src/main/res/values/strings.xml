@@ -21,7 +21,7 @@
     <string name="test_running">testing: robot moves for about 8 s…</string>
     <string name="test_complete">TESTING COMPLETE</string>
     <string name="eleven_active">active</string>
-    <string name="eleven_limited">disabled: the last call got 429. Gemini speaks</string>
+    <string name="eleven_limited">rate-limited: the last call got 429. Replies fail until it answers again</string>
     <string name="eleven_no_key">no key in local.properties</string>
     <!-- The line under the Remote pills: the address to type into the console, or why there is none. -->
     <string name="remote_off">off</string>
