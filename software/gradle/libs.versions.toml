@@ -1,0 +1,55 @@
+[versions]
+# Pinned for Android Studio 2025.2 and the installed SDK. Newer AndroidX releases
+# want compileSdk 37 / AGP 9, which that Studio does not support.
+agp = "8.13.2"
+kotlin = "2.2.21"
+coreKtx = "1.17.0"
+appcompat = "1.7.1"
+material = "1.13.0"
+activity = "1.11.0"
+lifecycle = "2.9.4"
+coroutines = "1.10.2"
+okhttp = "4.12.0"
+nanohttpd = "2.3.1"
+vosk = "0.3.75"
+jna = "5.18.1"
+junit = "4.13.2"
+json = "20250107"
+jserialcomm = "2.11.4"
+<<<<<<< Updated upstream
+# The camera, for noticing faces (vision/). Checked against the pins above:
+# see docs/superpowers/specs/2026-11-10-face-presence-design.md, section 7.
+camerax = "1.6.1"
+# The bundled face detector: the model ships in the APK, so it works offline and
+# without Google Play Services, unlike play-services-mlkit-face-detection.
+mlkitFace = "16.1.7"
+=======
+anthropic = "2.34.0"
+>>>>>>> Stashed changes
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+nanohttpd = { group = "org.nanohttpd", name = "nanohttpd", version.ref = "nanohttpd" }
+vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+json = { group = "org.json", name = "json", version.ref = "json" }
+jserialcomm = { group = "com.fazecast", name = "jSerialComm", version.ref = "jserialcomm" }
+<<<<<<< Updated upstream
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFace" }
+=======
+anthropic = { group = "com.anthropic", name = "anthropic-java", version.ref = "anthropic" }
+>>>>>>> Stashed changes
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
