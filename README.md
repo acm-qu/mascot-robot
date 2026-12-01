@@ -17,13 +17,15 @@ listens, and talks back — with a face that acts out every sentence.
         └─────────────────────────────────────────────────────────┘
 ```
 
-The project is two git repositories, one per half, which this workspace holds
-side by side:
+Both halves live in this one repository, [acm-qu/mascot-robot](https://github.com/acm-qu/mascot-robot).
+They were two repositories until December 2026; `mascot-robot-hardware` and
+`mascot-robot-software` are archived, and their full history is here.
 
-| Half | Repository | What it is |
-| --- | --- | --- |
-| `hardware/` | [acm-qu/mascot-robot-hardware](https://github.com/acm-qu/mascot-robot-hardware) | Arduino firmware for the ESP32 that drives the wheels |
-| `software/` | [acm-qu/mascot-robot-software](https://github.com/acm-qu/mascot-robot-software) | The Android app that is the face |
+| Half | What it is |
+| --- | --- |
+| `hardware/` | Arduino firmware for the board that drives the wheels and the head servo |
+| `software/` | The Android app that is the face, plus the `remote/` operator console |
+| `acmo.conf` | The face app's prompts, models, voice and defaults: edit, rebuild, reinstall |
 
 They are independent today: the face talks to Gemini, the wheels are driven
 from a browser (or `curl`) on the ESP32's own network. The firmware already
@@ -38,7 +40,7 @@ second.
 ## Getting started
 
 ```sh
-./clone.sh          # clones hardware/ and software/ next to this file (skips what is there)
+git clone https://github.com/acm-qu/mascot-robot.git
 ```
 
 **Wheels** — open `hardware/wheel-control/wheel-control.ino` in the Arduino IDE
@@ -56,10 +58,10 @@ tablet. Details, the reply format and tuning are in
 
 ```
 mascot-robot/
-├── clone.sh                          fetches both halves
+├── acmo.conf                         the face app's prompts, models, voice and defaults
 ├── LICENSE                           MIT
 │
-├── hardware/                         ── repo: mascot-robot-hardware ──
+├── hardware/                         
 │   ├── docs/                         board photos
 │   └── wheel-control/                one Arduino sketch = one folder
 │       ├── wheel-control.ino         the file you open and upload: shared globals, setup(), loop(), failsafe
@@ -71,7 +73,7 @@ mascot-robot/
 │       ├── wheels.ino                the two H-bridges: the only code that touches a pin
 │       └── README.md
 │
-└── software/                         ── repo: mascot-robot-software ──
+└── software/                         
     ├── remote/                       the operator's console: a Next.js page; type a line, ACMO says it
     ├── app/src/main/java/com/acmqu/acmo/
     │   ├── MainActivity.kt           the one screen: kiosk mode, mic permission, tap gestures
