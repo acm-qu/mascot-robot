@@ -51,4 +51,18 @@ class PersonalityTest {
         assertTrue(Personality.SYSTEM.contains(Personality.FACES_TOOL))
         for (e in Expression.entries) assertTrue(e.label, Personality.SYSTEM.contains(e.label))
     }
+
+    @Test
+    fun `a say session answers through the say tool - no voice, no output transcript, no resumption`() {
+        val s = Personality.setup("abc", says = true).getJSONObject("setup")
+        val tool = s.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").getJSONObject(0)
+        assertEquals(Personality.SAY_TOOL, tool.getString("name"))
+        assertEquals(Personality.SAY_SYSTEM, s.getJSONObject("systemInstruction").getJSONArray("parts").getJSONObject(0).getString("text"))
+        assertEquals("AUDIO", s.getJSONObject("generationConfig").getJSONArray("responseModalities").getString(0))
+        assertFalse(s.getJSONObject("generationConfig").has("speechConfig"))
+        assertFalse(s.has("outputAudioTranscription"))
+        assertFalse(s.has("sessionResumption"))
+        assertTrue(s.has("inputAudioTranscription"))
+        for (e in Expression.entries) assertTrue(e.label, Personality.SAY_SYSTEM.contains(e.label))
+    }
 }

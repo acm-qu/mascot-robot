@@ -40,8 +40,8 @@ import org.vosk.Model
  * into a Gemini Live session, which decides when the person has finished,
  * plans the faces for its answer (one per sentence, through a tool call) and
  * writes and speaks it in its own voice ([Reply]). With `conversation.voice = elevenlabs` in acmo.conf
- * its words are spoken in the ElevenLabs voice instead, a sentence at a time as the transcript finishes
- * each one; Gemini's own voice is then held back and played only if ElevenLabs fails. The face is idle
+ * Gemini makes no audio: it hands the whole answer over through [Personality.SAY_TOOL] and ElevenLabs
+ * speaks it; that session is new every exchange, with the conversation so far as history. The face is idle
  * while waiting, excited from the wake word until the answer begins, then walks the planned faces as
  * the sentences are heard.
  *
@@ -83,6 +83,7 @@ class Brain(
     @Volatile private var mic: MicPipeline? = null
     @Volatile private var session: LiveSession? = null
     private var sessionExpiring = false
+    private var sessionSays = false   // whether [session] answers through the say tool, for the ElevenLabs voice
     private var resumptionHandle: String? = null
     private var lastExchangeAt = 0L
 
@@ -98,6 +99,11 @@ class Brain(
 
     // The reply of the exchange in progress.
     @Volatile private var reply: Reply? = null   // read on the socket thread too
+
+    // The conversation so far, for say sessions, which start fresh each exchange: what the person
+    // said and ACMO answered, alternately. Forgotten with the conversation, after MEMORY_MS.
+    private val turns = ArrayList<String>()
+    private var typed = ""   // the dev bar's prompt, which has no input transcript
 
     // Lines from the console: the one playing, and the ones waiting their turn.
     private val queue = ArrayDeque<Entry>()
@@ -208,10 +214,11 @@ class Brain(
         listenJob?.cancel()
         mic?.setMode(MicPipeline.Mode.PAUSED)
         state = State.THINKING
-        newReply()
+        val r = newReply()
         setFace(Expression.EXCITED)
         Log.i(TAG, "typed: \"$prompt\"")
-        openSession().sendText(prompt)
+        typed = prompt
+        openSession(says = r.elevenVoice).sendText(prompt)
         armReplyTimeout()
     }
 
@@ -248,9 +255,10 @@ class Brain(
     private fun listen() {
         state = State.LISTENING
         heard.clear()   // whatever an exchange that came to nothing left behind
-        newReply()
+        typed = ""
+        val r = newReply()
         setFace(Expression.EXCITED)
-        val s = openSession()
+        val s = openSession(says = r.elevenVoice)
         mic?.sink = s::sendAudio
         mic?.setMode(MicPipeline.Mode.STREAM)
         listenJob?.cancel()
@@ -274,18 +282,27 @@ class Brain(
 
     // ---- the session ----
 
-    /** The session for this exchange: the open one, or a new one that picks up the conversation if it is recent. */
-    private fun openSession(): LiveSession {
-        session?.let { if (!sessionExpiring) return it }
+    /**
+     * The session for this exchange: the open one, or a new one that picks up the conversation if it is
+     * recent. A [says] session is new every exchange, so the conversation goes into it as history.
+     */
+    private fun openSession(says: Boolean): LiveSession {
+        session?.let { if (!sessionExpiring && sessionSays == says) return it }
         closeSession()
-        val handle = resumptionHandle?.takeIf { SystemClock.elapsedRealtime() - lastExchangeAt < MEMORY_MS }
-        val listener = SessionListener()
-        val s = LiveSession(apiKey, Personality.setup(handle), listener)
+        val handle = if (says) null else resumptionHandle?.takeIf { SystemClock.elapsedRealtime() - lastExchangeAt < MEMORY_MS }
+        val listener = SessionListener(says)
+        val s = LiveSession(apiKey, Personality.setup(handle, says), listener)
         listener.self = s
         session = s
+        sessionSays = says
         sessionExpiring = false
-        Log.i(TAG, if (handle != null) "opening a session, continuing the conversation" else "opening a session")
+        Log.i(TAG, when {
+            says -> "opening a session for the ElevenLabs voice, ${turns.size / 2} earlier exchange(s)"
+            handle != null -> "opening a session, continuing the conversation"
+            else -> "opening a session"
+        })
         s.connect()
+        if (says) s.sendHistory(turns)
         return s
     }
 
@@ -316,12 +333,33 @@ class Brain(
     }
 
     /** Callbacks from one session. A session that is no longer [Brain.session] is ignored. */
-    private inner class SessionListener : LiveSession.Listener {
+    private inner class SessionListener(private val says: Boolean) : LiveSession.Listener {
         lateinit var self: LiveSession
         private fun current() = self === session
 
         override fun onReady() {
             if (current()) Log.i(TAG, "session ready")
+        }
+
+        override fun onSay(feelings: List<Expression>, words: String) {
+            if (!current() || (state != State.LISTENING && state != State.THINKING)) return
+            val text = words.trim()
+            val asked = heard.trim().toString().ifEmpty { typed }
+            Log.i(TAG, "heard: \"$asked\"")
+            heard.clear()
+            mic?.sink = null
+            closeSession()   // its say call stays unanswered, so it never speaks; the next exchange gets a new one
+            if (text.isEmpty()) {
+                shrug()
+                return
+            }
+            replyBegins()
+            faces = feelings
+            setFace(feelings.first())
+            Log.i(TAG, "faces: ${feelings.joinToString(" ") { it.label }}")
+            turns += asked
+            turns += text
+            reply?.say(text)
         }
 
         override fun onFaces(feelings: List<Expression>) {
@@ -334,7 +372,7 @@ class Brain(
 
         override fun onAudio(pcm: ByteArray, bytesBefore: Long) {
             // Socket thread. Anything arriving while idle is a reply to something ACMO gave up on.
-            if (!current()) return
+            if (!current() || says) return   // a say session answers in its tool call; any voice it makes is not wanted
             if (playing != null) return   // a console line has the player; nothing the session sends now is for it
             val st = state
             if (st != State.LISTENING && st != State.THINKING && st != State.SPEAKING) return
@@ -356,6 +394,11 @@ class Brain(
 
         override fun onTurnComplete(audioBytes: Long) {
             if (!current()) return
+            if (says) {
+                // A say session that ends a turn is still current only if it never called say.
+                if (audioBytes > 0) fail("Gemini answered aloud instead of calling ${Personality.SAY_TOOL}")
+                return
+            }
             if (audioBytes == 0L) return   // the turn that only planned the faces; the spoken one follows
             if (heard.isNotEmpty()) Log.i(TAG, "heard: \"${heard.trim()}\"")
             if (said.isNotEmpty()) Log.i(TAG, "said: \"${said.trim()}\"")
@@ -388,7 +431,7 @@ class Brain(
             if (self.resumed && !self.ready && state == State.LISTENING) {
                 // A stale handle, most likely. Once more, from scratch.
                 resumptionHandle = null
-                val s = openSession()
+                val s = openSession(says = false)
                 mic?.sink = s::sendAudio
                 return
             }
@@ -406,7 +449,7 @@ class Brain(
         val elevenVoice = ELEVEN_VOICE && eleven != null && !eleven.limited
         // Its connection opens while the person talks, not after: ~0.3-1 s on the tablet's Wi-Fi.
         if (elevenVoice) eleven?.warm()
-        return Reply(fallen = !elevenVoice).also { reply = it }
+        return Reply(elevenVoice).also { reply = it }
     }
 
     /** Forgets the reply in progress, and stops ElevenLabs saying it. The players are the caller's to stop. */
@@ -416,185 +459,97 @@ class Brain(
     }
 
     /**
-     * One Gemini reply on its way out. Played in Gemini's own voice as it arrives when [fallen] from the
-     * start (the default); otherwise each sentence goes to ElevenLabs as soon as Gemini's transcript
-     * finishes it, and they play one after another through one player, so ACMO starts talking about a
-     * sentence into Gemini's answer rather than after all of it. The planned faces change where each
-     * sentence begins. Gemini's own audio is held back all the while; if ElevenLabs fails, [fallBack]
-     * plays it from the start, and the rest of it as it arrives.
+     * One reply on its way out, in one of two voices.
      *
-     * Main thread, apart from [audio]. ElevenLabs downloads one piece at a time, but much faster than
-     * it plays, so the next piece is usually in the player before the one ahead of it is heard out.
+     * Gemini's own ([elevenVoice] false): its audio plays as it arrives, and the planned faces change as
+     * its transcript finishes each sentence.
+     *
+     * ElevenLabs' ([elevenVoice] true): Gemini hands the whole answer over through [Personality.SAY_TOOL]
+     * and makes no audio; [say] sends it to ElevenLabs as one line, so eleven_v3 voices it with the whole
+     * answer in view, and the planned faces change where each sentence begins. There is no fallback: if
+     * ElevenLabs fails, the exchange fails, with the usual apology.
+     *
+     * Main thread, apart from [audio].
      */
-    private inner class Reply(
-        /** Gemini's own voice plays the reply; written on the main thread only. */
-        private var fallen: Boolean,
-    ) {
-        // Gemini's voice: what has come and not been played, and its player once fallen back. Guarded by held.
-        private val held = ArrayList<ByteArray>()
+    private inner class Reply(val elevenVoice: Boolean) {
+        // Gemini's voice: its player, and the faces cued before the player existed. Guarded by the Reply.
         private var gemini: AudioOut? = null
-        private val geminiCues = ArrayList<Pair<Long, Expression>>()   // where Gemini's voice changes face
+        private val geminiCues = ArrayList<Pair<Long, Expression>>()
         private var geminiFace = 0
 
-        // The ElevenLabs voice.
-        private val text = StringBuilder()          // Gemini's transcript so far
-        private var sent = 0                        // how much of it has been handed out as pieces
-        private var sentences = 0                   // sentences in those pieces
-        private val pending = ArrayDeque<String>()  // pieces waiting for the one ahead to download
-        private var call: Call? = null              // the piece downloading
-        private var voice: AudioOut? = null
-        @Volatile private var fed = 0L              // bytes given to [voice]; OkHttp's thread, one call at a time
-        private var done = false                    // Gemini's turn is over
+        private var call: Call? = null   // the ElevenLabs line downloading
         @Volatile private var dropped = false
 
         /** Some of Gemini's audio. Socket thread. Returns whether it is the first. */
-        fun audio(pcm: ByteArray): Boolean = synchronized(held) {
-            when {
-                dropped -> false
-                fallen -> {
-                    val o = gemini
-                    if (o != null) {
-                        o.play(pcm)
-                        false
-                    } else {
-                        startGemini(listOf(pcm))
-                        true
-                    }
-                }
-                else -> {
-                    held.add(pcm)
-                    held.size == 1
-                }
+        fun audio(pcm: ByteArray): Boolean = synchronized(this) {
+            if (dropped || elevenVoice) return false
+            gemini?.let {
+                it.play(pcm)
+                return false
             }
+            val o = player()
+            gemini = o
+            geminiCues.forEach { cueGemini(o, it) }
+            geminiCues.clear()
+            o.play(pcm)
+            true
         }
 
         /** A few words of Gemini's transcript; [audioBytes] of its audio had come with them. */
         fun transcript(words: String, audioBytes: Long) {
-            if (dropped) return
-            text.append(words)
-            // In Gemini's voice, the next sentence gets the next planned face once the audio has got there.
+            if (dropped || elevenVoice) return
+            // The next sentence gets the next planned face once the audio has got there.
             if (Sentence.endsIn(words) && geminiFace + 1 < faces.size) {
                 val cue = audioBytes + CUE_LEAD_BYTES to faces[++geminiFace]
-                synchronized(held) { gemini?.let { cueGemini(it, cue) } ?: geminiCues.add(cue) }
+                synchronized(this) { gemini?.let { cueGemini(it, cue) } ?: geminiCues.add(cue) }
             }
-            if (!fallen) send(Sentence.whole(text.substring(sent)))
         }
 
-        /** Gemini's turn is over: the rest of the transcript goes out, whole sentences or not. */
+        /** Gemini's spoken turn is over. */
         fun turnDone() {
+            if (dropped || elevenVoice) return
+            val o = synchronized(this) { gemini }
+            if (o != null) o.finish() else fail("no audio for the reply")
+        }
+
+        /** Gemini's whole answer, for the ElevenLabs voice. */
+        fun say(text: String) {
             if (dropped) return
-            done = true
-            if (fallen) {
-                finishGemini()
-                return
-            }
-            send(text.length - sent)
-            when {
-                sentences == 0 && pending.isEmpty() && call == null -> fallBack("no transcript")
-                pending.isEmpty() && call == null -> voice?.finish()
-            }
+            val el = eleven ?: return fail("no ElevenLabs key")
+            val o = player()
+            // The first sentence's face is on already; each one after it, where ElevenLabs gets to it.
+            val cues = FaceCues(Sentence.pauses(text).mapIndexedNotNull { i, at -> faces.getOrNull(1 + i)?.let { FaceTag("", at, it) } })
+            Log.i(TAG, "reply in the ElevenLabs voice: \"$text\"")
+            call = el.stream(text, sink = object : ElevenLabs.Sink {
+                override fun timed(atByte: LongArray) {
+                    for (c in cues.feed(atByte)) cueVoice(o, c.atByte, c.feeling)
+                }
+
+                override fun play(pcm: ByteArray) = o.play(pcm)
+
+                override fun finish() {
+                    main.post {
+                        if (dropped) return@post
+                        call = null
+                        o.finish()
+                    }
+                }
+
+                override fun fail(message: String) {
+                    main.post { if (!dropped) this@Brain.fail(message) }
+                }
+            })
         }
 
         fun drop() {
             dropped = true
             call?.cancel()
             call = null
-            pending.clear()
-            synchronized(held) { held.clear() }
-        }
-
-        /** The next [length] chars of the transcript, as one piece for ElevenLabs. */
-        private fun send(length: Int) {
-            if (length == 0) return
-            val piece = text.substring(sent, sent + length).trim()
-            sent += length
-            if (piece.isEmpty()) return
-            pending.addLast(piece)
-            next()
-        }
-
-        /** Starts the next piece downloading, unless one already is. */
-        private fun next() {
-            if (call != null || fallen || dropped) return
-            val el = eleven ?: return
-            val piece = pending.removeFirstOrNull() ?: return
-            val o = voice ?: player().also {
-                voice = it
-                Log.i(TAG, "reply in the ElevenLabs voice")
-            }
-            val base = fed   // where this piece starts in the player: the earlier pieces have all arrived
-            val first = sentences
-            val pauses = Sentence.pauses(piece)
-            sentences += 1 + pauses.size
-            // The piece's first sentence takes its face where the piece starts; any after it, at their pauses.
-            if (first > 0) faces.getOrNull(first)?.let { cueVoice(o, base, it) }
-            val cues = FaceCues(pauses.mapIndexedNotNull { i, at -> faces.getOrNull(first + 1 + i)?.let { FaceTag("", at, it) } })
-            Log.i(TAG, "reply piece at ${base / AudioOut.BYTES_PER_MS} ms: \"$piece\"")
-            call = el.stream(piece, sink = object : ElevenLabs.Sink {
-                override fun timed(atByte: LongArray) {
-                    for (c in cues.feed(atByte)) cueVoice(o, base + c.atByte, c.feeling)
-                }
-
-                override fun play(pcm: ByteArray) {
-                    fed += pcm.size
-                    o.play(pcm)
-                }
-
-                override fun finish() {
-                    main.post { pieceDone() }
-                }
-
-                override fun fail(message: String) {
-                    main.post { fallBack(message) }
-                }
-            })
-        }
-
-        /** A piece has fully arrived: the next one starts, or, if that was the last, the player may finish. */
-        private fun pieceDone() {
-            if (dropped || fallen) return
-            call = null
-            if (pending.isNotEmpty()) next() else if (done) voice?.finish()
         }
 
         private fun cueVoice(o: AudioOut, atByte: Long, feeling: Expression) {
             Log.i(TAG, "reply: cue ${feeling.label} at ${atByte / AudioOut.BYTES_PER_MS} ms")
             o.cue(atByte) { if (out === o && state == State.SPEAKING) setFace(feeling) }
-        }
-
-        /** ElevenLabs could not say it: Gemini's voice takes over, from the start. */
-        private fun fallBack(why: String) {
-            if (fallen || dropped) return
-            Log.w(TAG,"$why; the reply falls back to Gemini's voice")
-            call?.cancel()
-            call = null
-            pending.clear()
-            voice?.let {
-                if (out === it) out = null
-                it.cancel()
-            }
-            voice = null
-            faces.firstOrNull()?.let(::setFace)   // ElevenLabs may have got partway through the faces
-            synchronized(held) {
-                fallen = true
-                if (held.isNotEmpty()) startGemini(held.toList())
-                held.clear()
-            }
-            if (done) finishGemini()
-        }
-
-        /** Gemini's player, fed [audio] and the faces cued so far. Under the lock on held. */
-        private fun startGemini(audio: List<ByteArray>) {
-            val o = player()
-            gemini = o
-            geminiCues.forEach { cueGemini(o, it) }
-            geminiCues.clear()
-            audio.forEach(o::play)
-        }
-
-        private fun finishGemini() {
-            val o = synchronized(held) { gemini }
-            if (o != null) o.finish() else fail("no audio for the reply")
         }
 
         private fun cueGemini(o: AudioOut, cue: Pair<Long, Expression>) {
@@ -870,6 +825,7 @@ class Brain(
             if (state == State.IDLE) {
                 closeSession()
                 resumptionHandle = null
+                turns.clear()
                 Log.i(TAG, "forgot the conversation")
             }
         }

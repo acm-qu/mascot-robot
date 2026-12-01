@@ -57,7 +57,7 @@ class AcmoConfigTest {
         Settings.DEFAULT_SWATCH
         Settings.DEFAULT_BRIGHTNESS
         listOf("dark", "conversation", "dev_mode", "remote").forEach { AcmoConfig.boolean("defaults.$it") }
-        for (p in listOf(Personality.SYSTEM)) {
+        for (p in listOf(Personality.SYSTEM, Personality.SAY_SYSTEM)) {
             assertFalse(p, Regex("\\{[a-z_]+}").containsMatchIn(p))   // every placeholder filled
         }
     }

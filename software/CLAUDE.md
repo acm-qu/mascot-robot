@@ -49,10 +49,9 @@ The Vosk model lives in `app/src/main/assets/model-en-us/` (gitignored). Delete 
    - The model calls the `set_faces` tool once per answer, with one `Expression` per sentence; the tool's enum is built from `Expression.entries`.
    - The session's resumption handle keeps memory across exchanges for `Brain.MEMORY_MS`.
    - Listener callbacks arrive on the main thread, except `onAudio`, which runs on the socket thread.
-3. `Brain.Reply` (an inner class) plays Gemini's own voice as it arrives (`conversation.voice = gemini`, the default). With `elevenlabs`, it holds Gemini's audio back instead:
-   - As the output transcript completes each sentence (`Sentence.whole`), that sentence goes to ElevenLabs, and the pieces play back to back through one `AudioOut`.
-   - If ElevenLabs fails or there is no transcript, `fallBack` plays Gemini's held audio instead.
-   - Faces change at sentence boundaries.
+3. `Brain.Reply` (an inner class) voices the answer, per `conversation.voice` in acmo.conf:
+   - `elevenlabs` (the default): the session is set up with `Personality.setup(says = true)`: the `say` tool instead of `set_faces`, no Gemini voice, no output transcript. Gemini calls `say {feelings, text}` with its whole answer; the call is never answered, so Gemini never makes audio (gemini-3.8-live refuses TEXT output). `Brain` closes that session and sends the text to ElevenLabs `eleven_v3` as one line; faces change where each sentence begins. No fallback voice. A say session is new every exchange, so `Brain.turns` is replayed into it as history (`LiveSession.sendHistory`).
+   - `gemini`: Gemini's own voice plays as it arrives; faces change as its output transcript finishes each sentence.
 4. `Speaker` (Android TTS) is used only for apologies when the session itself cannot talk. Errors show as a sad face plus spoken audio, because the screen shows only the face.
 
 **Console path:** `RemoteServer` is a NanoHTTPD server on port 8765 with three routes:

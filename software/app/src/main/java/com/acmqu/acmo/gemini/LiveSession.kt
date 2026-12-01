@@ -41,6 +41,9 @@ class LiveSession(
         /** The model planned the faces for the answer it is about to speak. */
         fun onFaces(feelings: List<Expression>)
 
+        /** A [Personality.SAY_TOOL] session's whole answer: [text], one of [feelings] per sentence. Its call is left unanswered. */
+        fun onSay(feelings: List<Expression>, text: String)
+
         /** A chunk of the model's speech. [bytesBefore] is how much of this reply came before it. Socket
          * thread. The listener may modify [pcm] in place. */
         fun onAudio(pcm: ByteArray, bytesBefore: Long)
@@ -98,6 +101,19 @@ class LiveSession(
         val turn = JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))
         val content = JSONObject().put("turns", JSONArray().put(turn)).put("turnComplete", true)
         send(JSONObject().put("clientContent", content).toString())
+    }
+
+    /**
+     * The conversation so far, as context for the next turn without asking for an answer: what the person
+     * said and ACMO answered, alternately, starting with the person. Nothing is sent for an empty list.
+     */
+    fun sendHistory(turns: List<String>) {
+        if (turns.isEmpty()) return
+        val list = JSONArray()
+        turns.forEachIndexed { i, t ->
+            list.put(JSONObject().put("role", if (i % 2 == 0) "user" else "model").put("parts", JSONArray().put(JSONObject().put("text", t))))
+        }
+        send(JSONObject().put("clientContent", JSONObject().put("turns", list).put("turnComplete", false)).toString())
     }
 
     fun close() {
@@ -162,6 +178,13 @@ class LiveSession(
         if (m.functionCalls.isNotEmpty()) {
             val responses = JSONArray()
             for (call in m.functionCalls) {
+                if (call.name == Personality.SAY_TOOL) {
+                    // Never answered: the model waits for the answer, so it never goes on to speak.
+                    val faces = Faces.parse(call.args)
+                    val text = call.args.optString("text")
+                    main.post { listener.onSay(faces, text) }
+                    continue
+                }
                 if (call.name == Personality.FACES_TOOL) {
                     val faces = Faces.parse(call.args)
                     main.post { listener.onFaces(faces) }
