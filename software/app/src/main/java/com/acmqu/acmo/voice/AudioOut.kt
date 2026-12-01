@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import com.acmqu.acmo.AcmoConfig
 import java.util.PriorityQueue
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -204,10 +205,10 @@ class AudioOut(
         private const val TAG = "AudioOut"
         const val SAMPLE_RATE = 24000
         const val BYTES_PER_FRAME = 2L
-        /** ACMO's voice, tuned here: played at its own pitch, with a faint ring-modulator buzz on top --
+        /** ACMO's voice, tuned in acmo.conf: played at its own pitch, with a faint ring-modulator buzz on top --
          * ROBOT_CARRIER_HZ is the buzz's pitch, ROBOT_MIX how strong (0 dry, 1 full robot). */
-        const val ROBOT_CARRIER_HZ = 55.0
-        const val ROBOT_MIX = 0.2
+        val ROBOT_CARRIER_HZ: Double = AcmoConfig.double("voice.robot_carrier_hz")
+        val ROBOT_MIX: Double = AcmoConfig.double("voice.robot_mix")
         const val BYTES_PER_MS = SAMPLE_RATE * BYTES_PER_FRAME / 1000
         /** A second of buffer: once it is full the thread waits for the head, 20 ms at a time. */
         private const val BUFFER_BYTES = SAMPLE_RATE * 2

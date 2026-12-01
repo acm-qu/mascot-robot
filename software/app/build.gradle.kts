@@ -19,7 +19,6 @@ val localProps = Properties().apply {
 fun secret(name: String): String = localProps.getProperty(name) ?: System.getenv(name) ?: ""
 val geminiApiKey = secret("GEMINI_API_KEY")
 val elevenLabsApiKey = secret("ELEVENLABS_API_KEY")
-val elevenLabsVoiceId = secret("ELEVENLABS_VOICE_ID")
 val claudeApiKey = secret("CLAUDE_API_KEY")
 
 android {
@@ -36,9 +35,8 @@ android {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
-        // The remote console's voice. A blank voice means ElevenLabs.DEFAULT_VOICE_ID.
+        // The voice itself is not a secret: it is elevenlabs.voice_id in acmo.conf.
         buildConfigField("String", "ELEVENLABS_API_KEY", "\"$elevenLabsApiKey\"")
-        buildConfigField("String", "ELEVENLABS_VOICE_ID", "\"$elevenLabsVoiceId\"")
         // Writes the replies the ElevenLabs voice speaks. Blank: Gemini answers in its own voice, as before.
         buildConfigField("String", "CLAUDE_API_KEY", "\"$claudeApiKey\"")
     }
@@ -76,6 +74,28 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
     }
+}
+
+// ---------------------------------------------------------------------------
+// acmo.conf at the monorepo root holds the prompts, models, voices and defaults (see AcmoConfig.kt).
+// It is copied onto the app's classpath as a Java resource, so the tablet and the JVM unit tests
+// read the same file, and an edit to it reruns resource processing on the next build.
+val acmoConf = rootProject.projectDir.parentFile.resolve("acmo.conf")
+val acmoConfigDir = layout.buildDirectory.dir("generated/acmoConfig")
+
+val copyAcmoConfig by tasks.registering(Copy::class) {
+    description = "Copies the monorepo's acmo.conf onto the app's classpath."
+    // Copy succeeds silently when its source is missing; the app would then fail only on the tablet.
+    doFirst { check(acmoConf.isFile) { "acmo.conf not found at $acmoConf" } }
+    from(acmoConf)
+    into(acmoConfigDir)
+}
+
+android.sourceSets["main"].resources.srcDir(acmoConfigDir)
+
+// Every task that reads the Java resources, for every variant and the unit tests.
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("JavaRes") }.configureEach {
+    dependsOn(copyAcmoConfig)
 }
 
 // ---------------------------------------------------------------------------

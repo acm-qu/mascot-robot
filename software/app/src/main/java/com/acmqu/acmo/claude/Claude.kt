@@ -1,5 +1,6 @@
 package com.acmqu.acmo.claude
 
+import com.acmqu.acmo.AcmoConfig
 import com.acmqu.acmo.face.Expression
 import com.acmqu.acmo.gemini.Faces
 import com.acmqu.acmo.gemini.Personality
@@ -29,14 +30,19 @@ class Claude(apiKey: String) {
      * any text, unless the model wrote the text first), [onText] each piece of the text as it arrives;
      * both on this thread. Throws on any failure, including one thrown by the callbacks.
      */
+    /** Opens the connection while the person is still talking, so [answer] skips the TLS handshake. A free call. Blocking. */
+    fun warm() {
+        client.models().retrieve(MODEL)
+    }
+
     fun answer(turns: List<String>, onFeelings: (List<Expression>) -> Unit, onText: (String) -> Unit): Answer {
         val params = MessageCreateParams.builder()
             .model(MODEL)
-            .maxTokens(16_000L)
+            .maxTokens(MAX_TOKENS)
             .system(Personality.REPLY_SYSTEM)
-            .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).format(FORMAT).build())
-            // Thinking off: with no tools, "between tools" is never. Thinking would only delay a short answer.
-            .putAdditionalBodyProperty("thinking", JsonValue.from(mapOf("type" to "between_tools")))
+            .outputConfig(OutputConfig.builder().effort(EFFORT).format(FORMAT).build())
+            // between_tools is thinking off: with no tools, "between tools" is never. Thinking would only delay a short answer.
+            .putAdditionalBodyProperty("thinking", JsonValue.from(mapOf("type" to THINKING)))
             // A refusal is retried on a fallback model by the API itself, rather than ending the exchange.
             .putAdditionalHeader("anthropic-beta", "server-side-fallback-2026-07-01")
             .putAdditionalBodyProperty("fallbacks", JsonValue.from("default"))
@@ -55,8 +61,11 @@ class Claude(apiKey: String) {
     }
 
     companion object {
-        /** No thinking, low effort: about 1.5 s to the first words of a short answer. */
-        const val MODEL = "claude-sonnet-5-5"
+        /** No thinking, low effort: about 1.5 s to the first words of a short answer. All four are in acmo.conf. */
+        val MODEL: String = AcmoConfig.string("claude.model")
+        val EFFORT: OutputConfig.Effort = OutputConfig.Effort.of(AcmoConfig.string("claude.effort"))
+        val MAX_TOKENS: Long = AcmoConfig.long("claude.max_tokens")
+        val THINKING: String = AcmoConfig.string("claude.thinking")
 
         /** `{"feelings": [...], "text": "..."}`, the feelings limited to the faces there are. */
         private val FORMAT: JsonOutputFormat = JsonOutputFormat.builder()

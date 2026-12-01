@@ -1,6 +1,7 @@
 package com.acmqu.acmo.settings
 
 import android.content.Context
+import com.acmqu.acmo.AcmoConfig
 import com.acmqu.acmo.face.FaceTheme
 
 /** A primary colour the user can pick. `color == null` means the theme's own teal. */
@@ -11,7 +12,7 @@ class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("acmo", Context.MODE_PRIVATE)
 
     var dark: Boolean
-        get() = prefs.getBoolean("dark", false)
+        get() = prefs.getBoolean("dark", AcmoConfig.boolean("defaults.dark"))
         set(v) = prefs.edit().putBoolean("dark", v).apply()
 
     /**
@@ -19,12 +20,12 @@ class Settings(context: Context) {
      * only the remote console can make ACMO talk -- for a scripted show.
      */
     var conversation: Boolean
-        get() = prefs.getBoolean("conversation", true)
+        get() = prefs.getBoolean("conversation", AcmoConfig.boolean("defaults.conversation"))
         set(v) = prefs.edit().putBoolean("conversation", v).apply()
 
     /** Shows the text box and mic button along the bottom of the face. */
     var devMode: Boolean
-        get() = prefs.getBoolean("dev", false)
+        get() = prefs.getBoolean("dev", AcmoConfig.boolean("defaults.dev_mode"))
         set(v) = prefs.edit().putBoolean("dev", v).apply()
 
     /**
@@ -32,7 +33,7 @@ class Settings(context: Context) {
      * On by default, and unauthenticated: whoever is on the Wi-Fi can make ACMO talk while it is on.
      */
     var remote: Boolean
-        get() = prefs.getBoolean("remote", true)
+        get() = prefs.getBoolean("remote", AcmoConfig.boolean("defaults.remote"))
         set(v) = prefs.edit().putBoolean("remote", v).apply()
 
     /**
@@ -45,12 +46,12 @@ class Settings(context: Context) {
 
     /** Index into [SWATCHES]. */
     var swatch: Int
-        get() = prefs.getInt("swatch", 0).coerceIn(0, SWATCHES.size - 1)
+        get() = prefs.getInt("swatch", DEFAULT_SWATCH).coerceIn(0, SWATCHES.size - 1)
         set(v) = prefs.edit().putInt("swatch", v).apply()
 
     /** Window brightness 0.05..1, or [BRIGHTNESS_SYSTEM] to leave the system's alone. */
     var brightness: Float
-        get() = prefs.getFloat("brightness", BRIGHTNESS_SYSTEM)
+        get() = prefs.getFloat("brightness", DEFAULT_BRIGHTNESS)
         set(v) = prefs.edit().putFloat("brightness", v).apply()
 
     fun theme(): FaceTheme = FaceTheme.of(dark, SWATCHES[swatch].color)
@@ -69,5 +70,16 @@ class Settings(context: Context) {
             Swatch("coral", 0xFFFF6B6B.toInt()),
             Swatch("violet", 0xFFA78BFA.toInt()),
         )
+
+        /** The swatch acmo.conf names as defaults.swatch, as an index into [SWATCHES]. */
+        val DEFAULT_SWATCH: Int = AcmoConfig.string("defaults.swatch").let { name ->
+            SWATCHES.indexOfFirst { it.name == name }.also { require(it >= 0) { "acmo.conf: defaults.swatch '$name' is not a swatch" } }
+        }
+
+        /** defaults.brightness: "system", or 0.05..1. */
+        val DEFAULT_BRIGHTNESS: Float = AcmoConfig.string("defaults.brightness").let {
+            if (it == "system") BRIGHTNESS_SYSTEM
+            else it.toFloatOrNull()?.takeIf { b -> b in 0.05f..1f } ?: error("acmo.conf: defaults.brightness '$it' is not system or 0.05..1")
+        }
     }
 }

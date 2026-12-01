@@ -15,6 +15,8 @@ import android.os.Build
 import android.util.Log
 import com.acmqu.acmo.face.Expression
 import java.util.concurrent.Executors
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 
 /**
  * Sends ACMO's current face to the wheel-control board over the USB cable. The
@@ -31,7 +33,8 @@ import java.util.concurrent.Executors
  *
  * A background reader drains the board's incoming bytes (its own log output) and
  * discards them, so the board's `Serial` TX buffer cannot fill and stall the
- * sketch while the host is not otherwise reading.
+ * sketch while the host is not otherwise reading. The one exception is [ask]:
+ * while it waits, the first line starting with its prefix is handed to it.
  *
  * This is unverified on hardware from here: the board's USB vendor id and the
  * CDC interface layout, and Android's USB-permission dialog, are the things to
@@ -49,6 +52,14 @@ class RobotLink(private val context: Context) {
     @Volatile private var reachable = false   // so a state change logs once, not per face
     @Volatile private var asking = false      // a permission request is outstanding; do not stack another
     @Volatile private var latest: Expression? = null   // the last face asked for; sent again when the link opens
+    @Volatile private var waiter: Waiter? = null       // an [ask] waiting for its reply line
+
+    private class Waiter(val prefix: String) {
+        val reply = ArrayBlockingQueue<String>(1)   // keeps a reply that lands before poll() starts
+    }
+
+    /** Whether the USB link to the board is open both ways (the settings card's Test checks it). */
+    val isOpen: Boolean get() = out != null && input != null
 
     private val permission = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -92,14 +103,33 @@ class RobotLink(private val context: Context) {
             connect()
             return
         }
-        io.execute { write(e) }
+        io.execute { write(e.label) }
     }
 
-    // io thread. One line, the expression's label -- the word runCommand() matches.
-    private fun write(e: Expression) {
+    /**
+     * Blocking; never on the main thread. Sends [command] as one line and waits up to
+     * [timeoutMs] for the first line from the board that starts with [prefix], or null
+     * if none came (link closed, write failed, or old firmware that never answers).
+     * One at a time: a second ask replaces the first one's waiter.
+     */
+    fun ask(command: String, prefix: String, timeoutMs: Long): String? {
+        if (io.isShutdown || !isOpen) return null
+        // A fresh waiter per ask, so a late reply to a timed-out one cannot answer this.
+        val w = Waiter(prefix)
+        waiter = w
+        try {
+            io.execute { write(command) }
+            return w.reply.poll(timeoutMs, TimeUnit.MILLISECONDS)
+        } finally {
+            if (waiter === w) waiter = null
+        }
+    }
+
+    // io thread. One line -- an expression's label, or an [ask] command -- the word runCommand() matches.
+    private fun write(text: String) {
         val c = conn ?: return
         val o = out ?: return
-        val line = "${e.label}\n".toByteArray()
+        val line = "$text\n".toByteArray()
         val n = c.bulkTransfer(o, line, line.size, WRITE_TIMEOUT_MS)
         if (n < 0) {
             Log.w(TAG, "write failed; dropping the link")
@@ -195,7 +225,7 @@ class RobotLink(private val context: Context) {
                     Log.i(TAG, "robot USB open: ${device.productName ?: device.deviceName}")
                 }
                 // Whatever face was asked for while the link was down, so the robot matches the screen.
-                latest?.let { write(it) }
+                latest?.let { write(it.label) }
                 return@execute
             }
             Log.w(TAG, "no CDC data interface on ${device.deviceName}")
@@ -203,15 +233,22 @@ class RobotLink(private val context: Context) {
     }
 
     // Read and throw away whatever the board sends (its log lines), so its USB TX
-    // buffer never fills and blocks the sketch. Ends when the endpoint is cleared.
+    // buffer never fills and blocks the sketch -- except the line an [ask] is
+    // waiting for. Ends when the endpoint is cleared.
     private fun startDrain() {
         val c = conn ?: return
         val inEp = input ?: return
         val t = Thread {
             val buf = ByteArray(64)
+            val lines = LineSplitter()
             while (input === inEp) {
                 val n = c.bulkTransfer(inEp, buf, buf.size, DRAIN_TIMEOUT_MS)
                 if (n < 0 && input !== inEp) break
+                if (n > 0) lines.feed(buf, n) { raw ->
+                    val w = waiter
+                    val line = raw.trim()   // a stray byte from the bridge must not hide the reply
+                    if (w != null && line.startsWith(w.prefix)) w.reply.offer(line)
+                }
             }
         }
         t.isDaemon = true
@@ -240,5 +277,30 @@ class RobotLink(private val context: Context) {
         private const val SET_CONTROL_LINE_STATE = 0x22
         private const val WRITE_TIMEOUT_MS = 200
         private const val DRAIN_TIMEOUT_MS = 200
+    }
+}
+
+/**
+ * Splits the board's byte stream into lines. USB hands it over in 64-byte packets
+ * that cut lines anywhere; `\n` or `\r` ends one, blank lines are skipped, and a
+ * runaway line is cut at [MAX] characters. Pure, so the JVM tests can feed it.
+ */
+internal class LineSplitter {
+    private val buf = StringBuilder()
+
+    fun feed(bytes: ByteArray, n: Int, onLine: (String) -> Unit) {
+        for (i in 0 until n) {
+            val c = (bytes[i].toInt() and 0xff).toChar()
+            if (c == '\n' || c == '\r') {
+                if (buf.isNotEmpty()) onLine(buf.toString())
+                buf.setLength(0)
+            } else if (buf.length < MAX) {
+                buf.append(c)
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX = 256   // the board's logf() lines are at most 159
     }
 }

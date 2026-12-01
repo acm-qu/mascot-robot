@@ -76,12 +76,14 @@ const char *AP_PASS = "mascotbot";
 
 unsigned long COMMAND_TIMEOUT_MS = 500;
 
-// Both wheels come up gated off, so after boot nothing can drive them until
-// someone deliberately arms them in the page. The one exception is the boot
-// dance in wheel-control.ino, which arms both wheels for its own length and
-// puts them back to this value when it ends. Set true for the old behaviour of
-// being live the moment the board boots.
-bool START_ENABLED = false;
+// Both wheels come up armed, so the tablet's face routines (and its Test
+// button) move the robot straight after a reset or an upload, with nobody
+// having to open the page first. The page still disarms either wheel, and it
+// shows the board's real arm state from its first status reply. Set false to
+// boot gated off instead, so nothing can drive the wheels until someone arms
+// them in the page; the boot dance in wheel-control.ino arms both wheels for
+// its own length either way and puts them back to this value when it ends.
+bool START_ENABLED = true;
 
 // Named moves (moves.ino) hold a stick position on the board's own clock. A
 // /move request that gives no ms= holds for MOVE_DEFAULT_MS, and no request
@@ -153,6 +155,30 @@ unsigned long ANGRY_SHAKE_STEP_MS = 20;  // per side: one servo frame, the faste
 int EXCITED_FIRST_DEG = 80;              // excited() turns the head to this absolute angle,
 int EXCITED_SECOND_DEG = 95;             // then across to this one, then back to SERVO_START_DEG
 unsigned long EXCITED_HOLD_MS = 250;     // hold at each of the two angles
+
+// The tablet's Test button sends "test" on the serial link (selfTest() in
+// routines.ino), which answers with one "test: ..." line. The head goes 45
+// degrees left, 90 right, 45 left -- back to SERVO_START_DEG -- holding each
+// angle for TEST_HEAD_HOLD_MS so the servo gets there. Each angle below is an
+// offset from SERVO_START_DEG, and "left" is SERVO_START_DEG + degrees.
+int TEST_HEAD_DEG[] = { 45, -45, 0 };   // 135, 45, 90 as shipped
+unsigned long TEST_HEAD_HOLD_MS = 500;
+
+// Then the wheels spin in place, one row per step, at SPIN_SPEED. Exactly as
+// the spec was written: right 1 s, left 2 s, left 1 s. The last row is
+// probably meant to be spin_right (which would undo the turn); change it here.
+// startMove() silently caps each row at MOVE_MAX_MS. The app's wait for the
+// reply (SelfTest.kt) assumes these add up to about 7 s with the start pause,
+// head and ramps; raise it there if you lengthen this.
+struct TestStep {
+  const char *move;   // a name out of MOVES[] (moves.ino)
+  unsigned long ms;
+};
+const TestStep TEST_WHEEL_STEPS[] = {
+  { "spin_right", 1000 },
+  { "spin_left",  2000 },
+  { "spin_left",  1000 },
+};
 
 // The joystick outranks the serial link, and this is how long it keeps the
 // wheels after the last time somebody actually pushed the knob. A routine

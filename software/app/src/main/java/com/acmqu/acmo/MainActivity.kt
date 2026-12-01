@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -27,6 +28,7 @@ import com.acmqu.acmo.databinding.ActivityMainBinding
 import com.acmqu.acmo.face.Expression
 import com.acmqu.acmo.remote.RemoteServer
 import com.acmqu.acmo.remote.RobotLink
+import com.acmqu.acmo.settings.SelfTest
 import com.acmqu.acmo.settings.Settings
 import com.acmqu.acmo.settings.SettingsPanel
 import com.acmqu.acmo.voice.ElevenLabs
@@ -49,6 +51,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var remote: RemoteServer
     private lateinit var robot: RobotLink
 
+    // Wi-Fi power save holds every packet for the tablet until the radio's next wake-up -- measured 37-127 ms
+    // per ping at full signal, worse at range -- so the console and every API call wait on it. Held while on screen.
+    private val wifiLock: WifiManager.WifiLock by lazy {
+        @Suppress("DEPRECATION")   // HIGH_PERF is the pre-Q equivalent; LOW_LATENCY replaces it from API 29
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager).createWifiLock(mode, "acmo").apply { setReferenceCounted(false) }
+    }
+
     private val cornerTaps = ArrayDeque<Long>()
     private var devBarBasePadding = 0
 
@@ -68,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         }
         val eleven = if (BuildConfig.ELEVENLABS_API_KEY.isBlank()) null else ElevenLabs(
             apiKey = BuildConfig.ELEVENLABS_API_KEY,
-            voiceId = BuildConfig.ELEVENLABS_VOICE_ID.ifBlank { ElevenLabs.DEFAULT_VOICE_ID },
+            voiceId = ElevenLabs.DEFAULT_VOICE_ID,
         ).apply { limited = settings.elevenLimited }
         val claude = BuildConfig.CLAUDE_API_KEY.ifBlank { null }?.let(::Claude)
         // ACMO's face drives the robot's body language: every expression the Brain
@@ -100,6 +110,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         panel.onReconnect = { eleven?.reconnect() }
+        panel.runTest = SelfTest(applicationContext, robot)::run
         eleven?.onLimited = { limited ->
             runOnUiThread {
                 settings.elevenLimited = limited
@@ -318,11 +329,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        wifiLock.acquire()
         brain.setForeground(true)
     }
 
     override fun onStop() {
         brain.setForeground(false)
+        wifiLock.release()
         super.onStop()
     }
 

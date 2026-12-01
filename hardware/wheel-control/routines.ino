@@ -103,16 +103,24 @@ bool beginHeadRoutine(const char *name) {
   return openRoutine(name, false);
 }
 
+// Why the last openRoutine() refused, in a word or two, or NULL if it did not
+// -- so selfTest() can put the reason on its one reply line.
+const char *refusedBecause = NULL;
+
 bool openRoutine(const char *name, bool needsWheels) {
+  refusedBecause = NULL;
   if (inRoutine) {
+    refusedBecause = "routine running";
     logf("routine: %s refused -- one is already running\n", name);
     return false;
   }
   if (stickActive()) {
+    refusedBecause = "joystick priority";
     logf("routine: %s refused -- the joystick has the wheels\n", name);
     return false;
   }
   if (needsWheels && (!leftEnabled || !rightEnabled)) {
+    refusedBecause = "wheels disarmed";
     logf("routine: %s refused -- arm both wheels first\n", name);
     return false;
   }
@@ -125,6 +133,7 @@ bool openRoutine(const char *name, bool needsWheels) {
   // running through it and a STOP that lands in the pause ends the routine
   // before anything moves.
   if (!pauseFor(ROUTINE_START_DELAY_MS)) {
+    refusedBecause = NULL;   // a command refused during the pause must not read as ours
     endRoutine(name, false);
     return false;
   }
@@ -474,5 +483,48 @@ bool excited() {
   setServo(SERVO_START_DEG);
 
   endRoutine("excited", finished);
+  return finished;
+}
+
+// --- The tablet's Test button -----------------------------------------------
+//
+// "test" on the serial link. The head goes through TEST_HEAD_DEG, then the
+// wheels spin in place through TEST_WHEEL_STEPS at SPIN_SPEED (config.h). It
+// is a routine like the others -- both wheels armed, the joystick priority,
+// no nesting, the start pause, STOP still ends it -- and unlike them it always
+// answers with exactly one line, because the app waits for it:
+//
+//   test: ok
+//   test: refused routine running | joystick priority | wheels disarmed
+//   test: failed stopped
+//
+// The head is centred whichever way it ends.
+bool selfTest() {
+  if (!beginRoutine("test")) {
+    if (refusedBecause != NULL) {
+      logf("test: refused %s\n", refusedBecause);
+    } else {
+      Serial.println(F("test: failed stopped"));   // a stop landed in the start pause
+    }
+    return false;
+  }
+
+  bool finished = true;
+  for (size_t i = 0; finished && i < sizeof(TEST_HEAD_DEG) / sizeof(TEST_HEAD_DEG[0]); i++) {
+    setServo(SERVO_START_DEG + TEST_HEAD_DEG[i]);
+    finished = pauseFor(TEST_HEAD_HOLD_MS);
+  }
+  setServo(SERVO_START_DEG);
+
+  for (size_t i = 0; finished && i < sizeof(TEST_WHEEL_STEPS) / sizeof(TEST_WHEEL_STEPS[0]); i++) {
+    finished = runMove(TEST_WHEEL_STEPS[i].move, TEST_WHEEL_STEPS[i].ms, SPIN_SPEED);
+  }
+
+  endRoutine("test", finished);
+  if (finished) {
+    Serial.println(F("test: ok"));
+  } else {
+    Serial.println(F("test: failed stopped"));
+  }
   return finished;
 }

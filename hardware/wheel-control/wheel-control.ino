@@ -109,12 +109,12 @@ void setup() {
 // HTTP route that can end one, so a dance started before the server was up
 // would have no software stop at all.
 //
-// beginRoutine() refuses unless both wheels are armed, and START_ENABLED ships
-// false, so the wheels are armed for exactly the length of the dance and put
+// beginRoutine() refuses unless both wheels are armed, and START_ENABLED may
+// be false, so the wheels are armed for exactly the length of the dance and put
 // back to START_ENABLED afterwards, whatever dance() returned. enableWheel()
 // zeroes the stored speed on both edges, so the board still lands in the
-// documented state -- disarmed unless config.h says otherwise -- with nothing
-// left to resume. Put the chassis on blocks before uploading: the knob cannot
+// documented state -- whatever config.h's START_ENABLED says (armed as
+// shipped) -- with nothing left to resume. Put the chassis on blocks before uploading: the knob cannot
 // interrupt a running routine.
 void bootDance() {
   enableWheel('R', true);

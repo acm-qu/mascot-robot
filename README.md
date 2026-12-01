@@ -30,6 +30,11 @@ from a browser (or `curl`) on the ESP32's own network. The firmware already
 exposes named moves (`/move?name=spin_right&ms=800`), which is the hook for the
 face app to make the robot move when it feels like it.
 
+The face also takes lines from a laptop: `software/remote` is a small web
+console where someone types what ACMO should say, picks a face, and the tablet
+says it in an ElevenLabs voice — streamed, so it starts within about half a
+second.
+
 ## Getting started
 
 ```sh
@@ -67,6 +72,7 @@ mascot-robot/
 │       └── README.md
 │
 └── software/                         ── repo: mascot-robot-software ──
+    ├── remote/                       the operator's console: a Next.js page; type a line, ACMO says it
     ├── app/src/main/java/com/acmqu/acmo/
     │   ├── MainActivity.kt           the one screen: kiosk mode, mic permission, tap gestures
     │   ├── Brain.kt                  state machine: IDLE -> LISTENING -> THINKING -> SPEAKING -> IDLE

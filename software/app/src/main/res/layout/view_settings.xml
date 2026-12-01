@@ -169,6 +169,22 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- The board's test routine, then a cheap call to each service. Result filled in by SettingsPanel. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTest"
+                    style="@style/Pill"
+                    android:layout_marginTop="22dp"
+                    android:text="@string/settings_test" />
+
+                <TextView
+                    android:id="@+id/testResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/jetbrains_mono_bold"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/labelVolume"
                     style="@style/Eyebrow"

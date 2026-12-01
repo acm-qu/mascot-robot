@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * The hidden settings card: light/dark, the conversation, dev mode, the remote
- * console, media volume, screen brightness and the face's primary colour. All
+ * console, the Test button, media volume, screen brightness and the face's primary colour. All
  * but volume and brightness persist through [Settings]; volume is the device's
  * own; brightness is applied to this window.
  */
@@ -39,6 +39,9 @@ class SettingsPanel(
     /** The Connect button: the operator renewed ElevenLabs, so try it again. */
     var onReconnect: () -> Unit = {}
 
+    /** The Test button's checks ([SelfTest.run]): blocking, so the card runs it on its own thread. Failures, or empty for a pass. */
+    var runTest: () -> List<String> = { emptyList() }
+
     init {
         b.btnLight.setOnClickListener { settings.dark = false; changed() }
         b.btnDark.setOnClickListener { settings.dark = true; changed() }
@@ -49,6 +52,7 @@ class SettingsPanel(
         b.btnRemoteOff.setOnClickListener { settings.remote = false; changed() }
         b.btnRemoteOn.setOnClickListener { settings.remote = true; changed() }
         b.btnElevenConnect.setOnClickListener { onReconnect(); refresh() }
+        b.btnTest.setOnClickListener { startTest() }
 
         b.sliderVolume.addOnChangeListener { _, value, fromUser ->
             if (fromUser) setVolume(value / 100f)
@@ -109,6 +113,7 @@ class SettingsPanel(
         stylePill(b.btnRemoteOff, selected = !settings.remote, theme)
         stylePill(b.btnRemoteOn, selected = settings.remote, theme)
         stylePill(b.btnElevenConnect, selected = settings.elevenLimited, theme)   // filled: it wants pressing
+        stylePill(b.btnTest, selected = false, theme)
         stylePill(b.btnClose, selected = false, theme)
 
         b.sliderVolume.value = (currentVolume() * 100f).roundToInt().toFloat().coerceIn(0f, 100f)
@@ -137,6 +142,37 @@ class SettingsPanel(
             button.strokeColor = ColorStateList.valueOf(theme.accent)
             button.setTextColor(theme.ink)
         }
+    }
+
+    // ---- test ----
+
+    // The button stays off until the run reports back, so two runs never share the board's
+    // reply line. refresh() leaves the button's enabled state and the result alone.
+    private fun startTest() {
+        b.btnTest.isEnabled = false
+        b.btnTest.alpha = 0.4f
+        b.testResult.visibility = View.VISIBLE
+        b.testResult.setTextColor(0xFF706D70.toInt())
+        b.testResult.text = activity.getString(R.string.test_running)
+        Thread {
+            val failures = try {
+                runTest()
+            } catch (e: Exception) {
+                Log.e(TAG, "test crashed", e)
+                listOf("Test: ${e.javaClass.simpleName}: ${e.message}")
+            }
+            activity.runOnUiThread {
+                b.btnTest.isEnabled = true
+                b.btnTest.alpha = 1f
+                if (failures.isEmpty()) {
+                    b.testResult.setTextColor(PASS_GREEN)
+                    b.testResult.text = activity.getString(R.string.test_complete)
+                } else {
+                    b.testResult.setTextColor(FAIL_RED)
+                    b.testResult.text = failures.joinToString("\n")
+                }
+            }
+        }.start()
     }
 
     // ---- volume & brightness ----
@@ -170,5 +206,7 @@ class SettingsPanel(
 
     companion object {
         private const val TAG = "SettingsPanel"
+        private const val PASS_GREEN = 0xFF2EA043.toInt()   // readable on both the light and dark card
+        private const val FAIL_RED = 0xFFE5484D.toInt()
     }
 }

@@ -49,6 +49,13 @@
 //   angry       a fast, small head shake for 2 s; no wheels, no arming needed
 //   idle        the resting face: head to centre (90); no wheels, no arming
 //               needed, and ignored while a routine is running
+//   test        the tablet's Test button: head 45 left, 90 right, 45 left,
+//               then the TEST_WHEEL_STEPS spins (config.h). The one command
+//               that always answers, with exactly one line:
+//                 test: ok
+//                 test: refused routine running | joystick priority |
+//                       wheels disarmed
+//                 test: failed stopped
 //
 // The tablet (RobotLink.kt) writes each expression change as its bare label
 // -- "excited\n", "sad\n" -- with no "face:" prefix; the old face:<expr>
@@ -309,3 +316,7 @@ bool angry();
 bool passionate();
 bool annoyed();
 bool excited();
+
+// The Test button's routine ("test" on the serial link): the head, then the
+// wheels, then one "test: ..." reply line -- see the vocabulary above.
+bool selfTest();

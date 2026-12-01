@@ -20,7 +20,8 @@ lives where.
 
 There is no physical joystick any more. The L298N's `ENA` / `ENB` are on the
 board's PWM pins (jumpers off), so each wheel can be gated in hardware from the page — **both
-wheels come up disarmed** and stay that way until you turn them on.
+wheels come up armed** (`START_ENABLED` in `config.h`), so the tablet can move
+the robot straight after boot; disarm either one from the page.
 
 Two things stop the robot: the per-wheel enable, and a **link failsafe** that
 cuts the drive if no command arrives for 500 ms. See section 9.
@@ -269,7 +270,7 @@ board's 5 V as HIGH, so the R4 drives them directly.
 
 **Pull the `ENA` and `ENB` jumpers off the board.** With a jumper on, that
 enable is tied HIGH and the wheel is live whatever the sketch says — the
-arm/disarm buttons, the failsafe and the boot-disarmed state all work by
+arm/disarm buttons, the failsafe and `START_ENABLED = false` all work by
 holding the enable pin at 0, so a jumpered enable defeats every one of them.
 
 **Direction and speed are separate pins.** `IN1`/`IN2` (or `IN3`/`IN4`) pick
@@ -426,6 +427,7 @@ the USB cable, as shipped — or `Serial1` on `D0`/`D1`, see `config.h`):
 | `stop` | cancels whatever is running and centres the stick; never refused |
 | `excited` | a quick servo head shake; head only, works with the wheels disarmed |
 | `sad` `happy` `angry` `passionate` `annoyed` `idle` | the tablet's other expression labels, sent bare; placeholders that do nothing yet |
+| `test` | the tablet's settings-card Test button: head 45° left, 90° right, 45° left, then the `TEST_WHEEL_STEPS` spins (`config.h`). Always answers with one line: `test: ok`, `test: refused <routine running \| joystick priority \| wheels disarmed>`, or `test: failed stopped` |
 
 The old `face:<expr>` command and the `GET /face` route are disabled
 (`faces.ino` is commented out); the tablet now sends bare labels.
@@ -603,8 +605,8 @@ Runs once, in this order, and the order is deliberate:
    the radio powers up**, so the Wi-Fi start-up current surge cannot find a
    driver input mid-write.
 4. `enableWheel('R', START_ENABLED)` / `enableWheel('L', …)` — the enables are
-   already at 0 from step 2; this makes the disarmed state explicit and sets
-   the flags the page reads back.
+   already at 0 from step 2; this arms them (as shipped) or makes the
+   disarmed state explicit, and sets the flags the page reads back.
 5. `setupServo()` — attach `SERVO_CONTROL` (`D11`) through the Servo library and
    go to `SERVO_START_DEG`. Kept off the wheel EN pins so the shared RA4M1
    timers do not contend.
@@ -663,7 +665,7 @@ All in `config.h`.
 | `AP_PASS` | `"mascotbot"` | **Change it.** 8 characters minimum or the network comes up open. |
 | `VOICE_LINK` | `Serial` | Port the serial link reads commands from. `Serial1` for a module wired to `D0`/`D1`. |
 | `COMMAND_TIMEOUT_MS` | 500 | Silence after which the drive is cut. Section 9. |
-| `START_ENABLED` | `false` | Arm state at boot. `false` means a reset or a fresh upload cannot drive anything until you tap a wheel on. Set `true` for the old always-live behaviour. |
+| `START_ENABLED` | `true` | Arm state at boot. `true` means the tablet's routines move the robot right after a reset or upload. Set `false` so nothing can drive until you tap a wheel on. |
 | `MOVE_DEFAULT_MS` | 500 | How long `/move` holds the stick when the request gives no `ms`. |
 | `MOVE_MAX_MS` | 3000 | The longest any `/move` can hold, whatever it asks for. The link failsafe is suspended for the length of a move, so this is the bound on unattended driving — section 9. |
 | `DEADZONE` | 60 | Counts either side of centre treated as neutral. Safe to lower toward 0 now that the input is digital. |
@@ -847,13 +849,12 @@ gated off in hardware before `setup()` does anything else. A disarmed wheel is
 not "commanded to zero" — `rotateWheel()` refuses to put a duty cycle on its
 enable pin, and with the enable at 0 no value on the `IN` pins can move it.
 
-`START_ENABLED` is `false`, so a reset or a fresh upload lands disarmed every
-time. That is the behaviour worth keeping: the old build went live the instant
-it booted. The boot dance, if you enable it (it ships commented out in
-`setup()`), is the one exception: `bootDance()` arms both wheels for the length
-of `dance()` and puts them back to
-`START_ENABLED` when it ends, so the robot drives itself for about five seconds
-on every boot, and then lands disarmed as before. Keep the chassis on blocks or
+`START_ENABLED` is `true`, so a reset or a fresh upload lands armed: the
+tablet's face routines move the robot without anyone opening the page. Set it
+`false` to land disarmed every time instead. The boot dance, if you enable it
+(it ships commented out in `setup()`), arms both wheels for the length of
+`dance()` and puts them back to `START_ENABLED` when it ends, so the robot
+drives itself for about five seconds on every boot. Keep the chassis on blocks or
 the motor supply off when uploading — the knob cannot interrupt a routine.
 
 Arming order matters and the code enforces it. `enableWheel()` zeroes the
@@ -903,7 +904,7 @@ up with no password and no warning.
 | Robot stutters — drives, stops, drives | Link is dropping past 500 ms. Move closer; raise `COMMAND_TIMEOUT_MS` only if you understand section 9. |
 | Robot keeps moving after you let go | Should be impossible — release sends three zeros and the failsafe is the backstop. Check serial for `link lost -- motors cut`. |
 | Push the knob and one wheel does nothing | That wheel is disarmed. Tap `LEFT`/`RIGHT` until it reads `ON`. |
-| Neither wheel moves after a reset | Expected — `START_ENABLED` is `false`, so every boot lands disarmed. Arm them, or flip the constant. |
+| Neither wheel moves after a reset | `START_ENABLED` has been set `false`, so every boot lands disarmed. Arm them, or set it back to `true`. |
 | Buttons show `ON` but the wheel is dead | `EN` wiring: `ENA` to `D9`, `ENB` to `D10`, and the `ENA`/`ENB` jumpers off — see section 3. |
 | Motors twitch during upload or reset | `EN` is floating before `setup()` runs. Fit ~10 kΩ pulldowns on `ENA`/`ENB` (`D9`/`D10`) — see section 9. |
 | Robot creeps with the knob centred | Raise `DEADZONE`. |

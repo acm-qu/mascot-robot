@@ -17,6 +17,9 @@
     <string name="settings_remote">Remote console</string>
     <string name="settings_eleven">ElevenLabs</string>
     <string name="settings_connect">Connect</string>
+    <string name="settings_test">Test</string>
+    <string name="test_running">testing: robot moves for about 8 s…</string>
+    <string name="test_complete">TESTING COMPLETE</string>
     <string name="eleven_active">active: Claude writes, ElevenLabs speaks</string>
     <string name="eleven_limited">disabled: the last call got 429. Gemini speaks</string>
     <string name="eleven_no_key">no key in local.properties</string>

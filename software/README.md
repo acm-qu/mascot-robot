@@ -58,7 +58,7 @@ software/
 │   └── values/, drawable/, mipmap-*/
 ├── app/src/main/assets/model-en-us/   the Vosk model — downloaded at build time, not in git
 ├── app/src/test/                unit tests for the reply parser, the wake trigger and the WAV header
-├── app/build.gradle.kts         the API keys from local.properties into BuildConfig; the model download task
+├── app/build.gradle.kts         the API keys from local.properties into BuildConfig; ../acmo.conf onto the classpath; the model download task
 ├── gradle/libs.versions.toml    every version pin
 └── NOTICE.md                    third-party licenses
 ```
@@ -76,12 +76,14 @@ software/
    It is baked into the APK as `BuildConfig.GEMINI_API_KEY`, so **do not pass
    built APKs around.** Get a key from [Google AI Studio](https://aistudio.google.com/).
 
-   For the remote console (below), two more lines — the voice id is optional:
+   For the remote console (below), one more line:
 
    ```
    ELEVENLABS_API_KEY=sk_...
-   ELEVENLABS_VOICE_ID=cgSgspJ2msm6clMCkdW9
    ```
+
+   The voice, the models and the prompts are not secrets: they are in
+   `acmo.conf` at the monorepo root (see *Tuning*).
 
    Create that key restricted to text-to-speech, with a credit cap: an ElevenLabs
    key is billable, and this one ends up inside the APK too. Without the key the
@@ -275,6 +277,15 @@ model can use (the enum in the schema is built from the same list).
 
 ## Tuning
 
+**`acmo.conf` at the monorepo root** sets the system prompts, the model at each
+stage (Gemini Live, Claude, ElevenLabs fast and expressive), the Gemini and
+ElevenLabs voices, the robot voice effect, the conversation timeouts and the
+settings card's defaults. Each key is commented in the file. It is built into
+the APK, so **rebuild and reinstall after editing it**. The settings defaults
+only apply on a tablet where nobody has changed that setting yet.
+
+The rest are still constants in the code:
+
 | Where | What | Default |
 | --- | --- | --- |
 | `WakeWord.VARIANTS` | The sound-alikes the wake-word grammar accepts. Watch `adb logcat -s MicPipeline` for `wake heard:` lines and add what your voice produces. | `ack mo, ak mo, ac mo, hack mo, back mo, act mo, acme` |
@@ -285,11 +296,8 @@ model can use (the enum in the schema is built from the same list).
 | `MicPipeline.MIN_THRESHOLD` / `THRESHOLD_GAIN` | Speech is `GAIN ×` the ambient RMS, never below `MIN`. Raise `MIN` in a loud room; lower it if the tablet's mic is quiet. | 400 / 3.5 |
 | `GeminiClient.THINKING_LEVEL` | `minimal`, `low`, `medium`, `high`. Minimal answers in about a second. | `minimal` |
 | `GeminiClient.MAX_OUTPUT_TOKENS` | Cap on a reply. | 600 |
-| `Brain.MEMORY_MS` | How long a conversation is remembered. | 10 min |
 | `FaceView.speakSpeedMs`, `eyeSize`, `blinkEnabled` | The design's props. | 110, 1.0, true |
 | `Speaker` pitch / rate | `setPitch(1.1f)`, `setSpeechRate(1.0f)` in its init. | |
-| `ElevenLabs.FAST_MODEL` / `EXPRESSIVE_MODEL` | The model for a plain line and for one with a `[tag]`. Flash starts in under half a second and reads a tag out loud; v3 takes it as direction and starts about a second later. | `eleven_flash_v2_5` / `eleven_v3` |
-| `ElevenLabs.DEFAULT_VOICE_ID` | The voice when `ELEVENLABS_VOICE_ID` is not set. Any id from ElevenLabs' `GET /v1/voices`. | Jessica |
 | `Tags.WORDS` | The bracketed words that change the face, built from the `EXTRAS` table in `Tags.kt`. Add a synonym there, and to `TAG_WORDS` in `remote/lib/acmo.ts` so the console shows it (`npm run lint` fails while they disagree). | the table in *Remote console* |
 | `RemoteServer.PORT` | Where the tablet listens for the console. | 8765 |
 

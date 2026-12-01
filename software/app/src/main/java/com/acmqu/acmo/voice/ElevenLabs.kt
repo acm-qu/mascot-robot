@@ -1,6 +1,7 @@
 package com.acmqu.acmo.voice
 
 import android.util.Log
+import com.acmqu.acmo.AcmoConfig
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -76,6 +77,15 @@ class ElevenLabs(
     }
 
     private val url = "$baseUrl/v1/text-to-speech/$voiceId/stream/with-timestamps?output_format=$OUTPUT_FORMAT"
+    private val voiceUrl = "$baseUrl/v1/voices/$voiceId"
+
+    /** Opens the connection ahead of the first line, so it skips the TLS handshake. A free call; the answer is ignored. */
+    fun warm() {
+        http.newCall(Request.Builder().url(voiceUrl).header("xi-api-key", apiKey).build()).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {}
+            override fun onResponse(call: Call, response: Response) = response.close()
+        })
+    }
 
     /**
      * Starts streaming [text] into [sink]. An [expressive] line goes to the v3 model, which reads a
@@ -197,16 +207,16 @@ class ElevenLabs(
         const val BASE_URL = "https://api.elevenlabs.io"
 
         /** The lowest-latency model (about 75 ms), 32 languages including Arabic. Reads a `[tag]` out loud. */
-        const val FAST_MODEL = "eleven_flash_v2_5"
+        val FAST_MODEL: String = AcmoConfig.string("elevenlabs.fast_model")
 
         /** Eleven v3: takes a `[tag]` as direction for the voice. Starts about a second later than [FAST_MODEL]. */
-        const val EXPRESSIVE_MODEL = "eleven_v3"
+        val EXPRESSIVE_MODEL: String = AcmoConfig.string("elevenlabs.expressive_model")
 
         /** Raw 24 kHz mono 16-bit PCM -- AudioOut's rate, so the timing's bytes and the player's agree; available on every tier. */
         const val OUTPUT_FORMAT = "pcm_${AudioOut.SAMPLE_RATE}"
 
-        /** Jessica -- "playful, bright, warm" -- one of ElevenLabs' stock voices. */
-        const val DEFAULT_VOICE_ID = "cgSgspJ2msm6clMCkdW9"
+        /** ACMO's voice, elevenlabs.voice_id in acmo.conf. */
+        val DEFAULT_VOICE_ID: String = AcmoConfig.string("elevenlabs.voice_id")
 
         /** Seconds in the timing to bytes of the audio: 24 000 frames of two bytes a second. */
         const val BYTES_PER_SECOND = AudioOut.BYTES_PER_MS * 1000.0

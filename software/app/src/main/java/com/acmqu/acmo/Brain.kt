@@ -446,6 +446,11 @@ class Brain(
         onError?.invoke(null)
         // Claude writes it when ElevenLabs can say it; otherwise Gemini answers in its own voice.
         val viaClaude = claude != null && eleven != null && !eleven.limited
+        if (viaClaude) {
+            // Both connections open while the person talks (or Claude writes), not after: ~0.3-1 s each on the tablet's Wi-Fi.
+            eleven?.warm()
+            scope.launch(Dispatchers.IO) { runCatching { claude?.warm() }.onFailure { Log.d(TAG, "Claude warm-up failed: ${it.message}") } }
+        }
         return Reply(viaClaude).also { reply = it }
     }
 
@@ -982,13 +987,13 @@ class Brain(
         private const val TAG = "Brain"
 
         /** How long ACMO keeps the thread of a conversation after the last exchange. */
-        const val MEMORY_MS = 10 * 60 * 1000L
+        val MEMORY_MS: Long = AcmoConfig.long("brain.memory_ms")
 
         /** From the wake word, how long the person may take before ACMO gives up. */
-        const val MAX_LISTEN_MS = 20_000L
+        val MAX_LISTEN_MS: Long = AcmoConfig.long("brain.max_listen_ms")
 
         /** From the model's first sign of an answer, how long its voice may take to start. */
-        const val REPLY_TIMEOUT_MS = 20_000L
+        val REPLY_TIMEOUT_MS: Long = AcmoConfig.long("brain.reply_timeout_ms")
 
         /** No reply is this long; if one is, the socket has stopped saying so. */
         const val MAX_SPEAK_MS = 90_000L

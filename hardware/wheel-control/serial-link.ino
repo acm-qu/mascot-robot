@@ -81,6 +81,9 @@ void runCommand(const String &cmd) {
   if (cmd == "passionate") { passionate(); return; }
   if (cmd == "annoyed")    { annoyed();    return; }
 
+  // The tablet's Test button; always answers with one "test: ..." line.
+  if (cmd == "test")       { selfTest();   return; }
+
   // "idle" is the resting face: the head faces front (SERVO_START_DEG, 90 as
   // shipped). Not mid-routine -- an idle arriving while one plays would cut its
   // gesture short, and every routine ends with the head centred anyway.

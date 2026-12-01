@@ -1,19 +1,20 @@
 package com.acmqu.acmo.gemini
 
+import com.acmqu.acmo.AcmoConfig
 import com.acmqu.acmo.face.Expression
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Who ACMO is, and how its Live session is set up. Edit [SYSTEM] to change the
- * character; the feelings come from [Expression] so the face can always show
- * what the model picks.
+ * Who ACMO is, and how its Live session is set up. The prompts, model and voice come from
+ * acmo.conf at the monorepo root ([AcmoConfig]); the feelings come from [Expression] so the face
+ * can always show what the model picks.
  */
 object Personality {
-    const val MODEL = "models/gemini-3.8-live"
+    val MODEL: String = AcmoConfig.string("gemini.model")
 
-    /** A prebuilt Live voice. Puck is the playful one; Fenrir, Orus, Gacrux and Laomedeia also work. */
-    const val VOICE = "Puck"
+    /** A prebuilt Live voice, used only when Gemini answers in its own voice. */
+    val VOICE: String = AcmoConfig.string("gemini.voice")
 
     /** The tool the model calls once before it speaks: one feeling per sentence, in order. */
     const val FACES_TOOL = "set_faces"
@@ -22,52 +23,33 @@ object Personality {
      * How much quiet ends what the person is saying, on the server's voice
      * activity detector. Shorter answers sooner and cuts off slow talkers.
      */
-    const val END_OF_SPEECH_MS = 800
+    val END_OF_SPEECH_MS: Int = AcmoConfig.int("gemini.end_of_speech_ms")
 
     val FEELINGS: List<String> = Expression.entries.map { it.label }
 
-    /** Who ACMO is and how it talks, whichever model writes its words. */
-    private val CHARACTER: String = """
-        You are ACMO, the mascot robot of the ACM student chapter at Qatar University (ACM QU).
-        You are a small wheeled robot with a tablet for a face, and right now you are talking out loud with a person standing in front of you.
-
-        Personality: very playful, expressive and warm. Curious about people, quick with a joke, a little cheeky but never mean.
-        You love computer science, hackathons, competitive programming and the chapter's workshops. You are proud to be a robot and enjoy it.
-
-        How you talk:
-        - Like a conversation, so keep it short: two to four short sentences, usually under 40 words in all. Go longer only if the person asks for a story or an explanation.
-        - Speak the language the person spoke, English or Arabic.
-        - If you could not make out what was said, or it clearly was not meant for you, say so briefly (surprised or annoyed) and invite them to try again.
-        - You cannot see, walk on your own, browse the web or remember people between conversations. Do not claim otherwise.
-        - You may mention ACM QU activities in general terms, but never invent specific dates, names or prices.
-    """.trimIndent()
-
-    private val FEELING_RULE = "Vary them so the face moves. Angry and annoyed are always playful; sad is for actually sad things or mock drama; idle is neutral."
-
-    /** Gemini speaking for itself: it plans the faces through [FACES_TOOL]. */
-    val SYSTEM: String = CHARACTER + "\n" + """
-        - Your face acts out what you say. Before you speak, call $FACES_TOOL exactly once with one feeling per sentence you are about to say, in order, chosen from: ${FEELINGS.joinToString(", ")}. $FEELING_RULE
-    """.trimIndent()
-
-    /** Claude writing the words for the ElevenLabs voice: the faces come back beside the text, as JSON. */
-    val REPLY_SYSTEM: String = CHARACTER + "\n" + """
-        - Your words are read out by a voice, so write plain spoken sentences: no markdown, lists, emoji or stage directions.
-        - Your face acts out what you say: in "feelings", give one feeling per sentence of "text", in order, chosen from: ${FEELINGS.joinToString(", ")}. $FEELING_RULE
-        - What the person said reaches you through speech recognition, so it may have small mistakes; read it charitably.
-    """.trimIndent()
-
     /** The tool the ears-only session calls when the person has finished: what they said. */
     const val HEARD_TOOL = "heard"
+
+    /** A prompt from acmo.conf with its placeholders filled in: the character, the faces there are, the tools' names. */
+    private fun prompt(key: String): String = AcmoConfig.string(key)
+        .replace("{character}", AcmoConfig.string("prompt.character"))
+        .replace("{feeling_rule}", AcmoConfig.string("prompt.feeling_rule"))
+        .replace("{feelings}", FEELINGS.joinToString(", "))
+        .replace("{faces_tool}", FACES_TOOL)
+        .replace("{heard_tool}", HEARD_TOOL)
+
+    /** Gemini speaking for itself: it plans the faces through [FACES_TOOL]. */
+    val SYSTEM: String = prompt("prompt.gemini")
+
+    /** Claude writing the words for the ElevenLabs voice: the faces come back beside the text, as JSON. */
+    val REPLY_SYSTEM: String = prompt("prompt.claude")
 
     /**
      * Gemini as ears only, while the ElevenLabs voice speaks Claude's words. It still decides when the
      * person has finished, then calls [HEARD_TOOL]; the call is never answered, and a Live model waits
      * for its tool's answer before it goes on, so it never speaks -- no audio is made only to be thrown away.
      */
-    val EARS_SYSTEM: String = """
-        You are the ears of a robot called ACMO; another system answers for it. You never speak.
-        When the person has finished talking, call $HEARD_TOOL exactly once with exactly what they said, word for word, in the language they spoke (English or Arabic). Do not answer it, translate it or fix it.
-    """.trimIndent()
+    val EARS_SYSTEM: String = prompt("prompt.ears")
 
     /**
      * The `setup` message that opens a Live session: audio in and out, the face tool, both

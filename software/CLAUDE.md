@@ -31,7 +31,9 @@ cd remote && npm run lint                    # eslint + scripts/check-words.mjs
 adb forward tcp:8765 tcp:8765                # lets the console reach the tablet's server at localhost:8765
 ```
 
-Secrets are read from `local.properties` (gitignored) or the environment, then baked into `BuildConfig`: `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, and optionally `ELEVENLABS_VOICE_ID`. Without the ElevenLabs key, `eleven` is null: Gemini's own voice is used and the console's `/say` returns 503. Built APKs contain the keys.
+Secrets are read from `local.properties` (gitignored) or the environment, then baked into `BuildConfig`: `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and `CLAUDE_API_KEY`. Without the ElevenLabs key, `eleven` is null: Gemini's own voice is used and the console's `/say` returns 503. Built APKs contain the keys.
+
+**Everything else a person tunes lives in `../acmo.conf`** (the monorepo root): the system prompts, the model at each stage (Gemini Live, Claude, ElevenLabs fast/expressive), the Gemini and ElevenLabs voices, the robot voice effect, a few `Brain` timeouts, and the settings card's defaults. The `copyAcmoConfig` task copies it onto the classpath and `AcmoConfig` reads it, on the tablet and in unit tests alike. An edit needs a rebuild and reinstall. The Kotlin names (`Personality.MODEL`, `Claude.MODEL`, `ElevenLabs.DEFAULT_VOICE_ID`, ...) are kept as `val`s backed by it; `AcmoConfigTest` fails if a key the app reads is missing.
 
 The Vosk model lives in `app/src/main/assets/model-en-us/` (gitignored). Delete that folder to re-download it. The `uuid` file in it is how the app decides whether to unpack the model again on the device.
 
@@ -70,7 +72,7 @@ Each request thread hops to the main thread through `onMain` and waits for the r
 
 **Robot link:** `RobotLink` is a USB host that writes to the board's CDC-ACM bulk endpoint at 115200 8N1:
 - On each face change it writes the expression label plus `\n`. The same face twice in a row is not sent again.
-- It is write-only and best-effort; a background reader drains the board's output.
+- Face writes are best-effort; a background reader drains the board's output, except a line a caller of `ask()` is waiting for (the settings card's Test button sends `test` and waits for `test: ok|refused|failed ...`).
 - The manifest's `device_filter.xml` matches the Arduino vendor id `0x2341`.
 - The board firmware lives in the same monorepo under `../hardware/wheel-control`.
 
