@@ -72,7 +72,7 @@ Each request thread hops to the main thread through `onMain` and waits for the r
 - On each face change it writes the expression label plus `\n`. The same face twice in a row is not sent again.
 - It is write-only and best-effort; a background reader drains the board's output.
 - The manifest's `device_filter.xml` matches the Arduino vendor id `0x2341`.
-- The board firmware lives in a separate hardware repo (`hardware/wheel-control`).
+- The board firmware lives in the same monorepo under `../hardware/wheel-control`.
 
 ## Gotchas
 
