@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import com.acmqu.acmo.claude.Claude
 import com.acmqu.acmo.face.Expression
 import com.acmqu.acmo.face.FaceView
 import com.acmqu.acmo.gemini.LiveSession
@@ -24,12 +23,9 @@ import com.acmqu.acmo.voice.AudioOut
 import com.acmqu.acmo.voice.ElevenLabs
 import com.acmqu.acmo.voice.MicPipeline
 import com.acmqu.acmo.voice.Speaker
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.Call
@@ -43,14 +39,11 @@ import org.vosk.Model
  * The wake word is heard on the tablet; from then on the microphone streams
  * into a Gemini Live session, which decides when the person has finished,
  * plans the faces for its answer (one per sentence, through a tool call) and
- * writes it. Its words are spoken in the ElevenLabs voice, a sentence at a time
- * as the transcript finishes each one ([Reply]); Gemini's own voice is held back
- * and played only if ElevenLabs fails. The face is idle while waiting, excited from the wake word
- * until the answer begins, then walks the planned faces as the sentences are heard.
- *
- * While ElevenLabs is active (it has not just answered 429) and there is a Claude key, Gemini only
- * listens: an ears-only session ([Personality.EARS_SYSTEM]) hands back what was said and never
- * speaks, Claude writes the answer and its faces, and ElevenLabs says it -- no Gemini audio is made.
+ * writes and speaks it in its own voice ([Reply]). With `conversation.voice = elevenlabs` in acmo.conf
+ * its words are spoken in the ElevenLabs voice instead, a sentence at a time as the transcript finishes
+ * each one; Gemini's own voice is then held back and played only if ElevenLabs fails. The face is idle
+ * while waiting, excited from the wake word until the answer begins, then walks the planned faces as
+ * the sentences are heard.
  *
  * One session is kept open across exchanges so that follow-ups remember the
  * conversation; it is dropped after [MEMORY_MS] of quiet. Errors are a sad
@@ -71,9 +64,7 @@ class Brain(
     private val eleven: ElevenLabs?,
     /** The wheel-control board over USB: every face set here is also written to it. */
     private val robot: RobotLink,
-    /** Writes the replies ElevenLabs speaks; null when no Claude key was built in. */
-    private val claude: Claude?,
-) : MicPipeline.Listener, RemoteServer.Host {
+): MicPipeline.Listener, RemoteServer.Host {
 
     enum class State { BOOTING, IDLE, LISTENING, THINKING, SPEAKING }
 
@@ -91,7 +82,6 @@ class Brain(
 
     @Volatile private var mic: MicPipeline? = null
     @Volatile private var session: LiveSession? = null
-    private var sessionEars = false   // whether [session] only listens, for Claude
     private var sessionExpiring = false
     private var resumptionHandle: String? = null
     private var lastExchangeAt = 0L
@@ -106,11 +96,8 @@ class Brain(
     private val heard = StringBuilder()
     private val said = StringBuilder()
 
-    // The reply of the exchange in progress, spoken sentence by sentence in the ElevenLabs voice.
+    // The reply of the exchange in progress.
     @Volatile private var reply: Reply? = null   // read on the socket thread too
-
-    // The conversation so far, for Claude: what the person said and ACMO answered, alternately.
-    private val turns = ArrayList<String>()
 
     // Lines from the console: the one playing, and the ones waiting their turn.
     private val queue = ArrayDeque<Entry>()
@@ -221,10 +208,10 @@ class Brain(
         listenJob?.cancel()
         mic?.setMode(MicPipeline.Mode.PAUSED)
         state = State.THINKING
-        val r = newReply()
+        newReply()
         setFace(Expression.EXCITED)
         Log.i(TAG, "typed: \"$prompt\"")
-        if (r.viaClaude) ask(prompt) else openSession(ears = false).sendText(prompt)
+        openSession().sendText(prompt)
         armReplyTimeout()
     }
 
@@ -261,9 +248,9 @@ class Brain(
     private fun listen() {
         state = State.LISTENING
         heard.clear()   // whatever an exchange that came to nothing left behind
-        val r = newReply()
+        newReply()
         setFace(Expression.EXCITED)
-        val s = openSession(ears = r.viaClaude)
+        val s = openSession()
         mic?.sink = s::sendAudio
         mic?.setMode(MicPipeline.Mode.STREAM)
         listenJob?.cancel()
@@ -287,22 +274,17 @@ class Brain(
 
     // ---- the session ----
 
-    /** The session for this exchange: one that speaks for itself, or, for Claude, one that only listens ([ears]). */
-    private fun openSession(ears: Boolean): LiveSession {
-        session?.let { if (!sessionExpiring && sessionEars == ears) return it }
+    /** The session for this exchange: the open one, or a new one that picks up the conversation if it is recent. */
+    private fun openSession(): LiveSession {
+        session?.let { if (!sessionExpiring) return it }
         closeSession()
-        val handle = if (ears) null else resumptionHandle?.takeIf { SystemClock.elapsedRealtime() - lastExchangeAt < MEMORY_MS }
-        val listener = SessionListener(ears)
-        val s = LiveSession(apiKey, Personality.setup(handle, ears), listener)
+        val handle = resumptionHandle?.takeIf { SystemClock.elapsedRealtime() - lastExchangeAt < MEMORY_MS }
+        val listener = SessionListener()
+        val s = LiveSession(apiKey, Personality.setup(handle), listener)
         listener.self = s
         session = s
-        sessionEars = ears
         sessionExpiring = false
-        Log.i(TAG, when {
-            ears -> "opening a listening session"
-            handle != null -> "opening a session, continuing the conversation"
-            else -> "opening a session"
-        })
+        Log.i(TAG, if (handle != null) "opening a session, continuing the conversation" else "opening a session")
         s.connect()
         return s
     }
@@ -334,31 +316,12 @@ class Brain(
     }
 
     /** Callbacks from one session. A session that is no longer [Brain.session] is ignored. */
-    private inner class SessionListener(private val ears: Boolean) : LiveSession.Listener {
+    private inner class SessionListener : LiveSession.Listener {
         lateinit var self: LiveSession
         private fun current() = self === session
 
         override fun onReady() {
             if (current()) Log.i(TAG, "session ready")
-        }
-
-        override fun onHeard(words: String) {
-            if (!current() || state != State.LISTENING) return
-            // The words in the tool call come whole, at the end of the turn; the running transcript is the spare.
-            val said = words.trim().ifEmpty { heard.trim().toString() }
-            Log.i(TAG, "heard: \"$said\" (transcript: \"${heard.trim()}\")")
-            heard.clear()
-            listenJob?.cancel()
-            mic?.sink = null
-            mic?.setMode(MicPipeline.Mode.PAUSED)
-            closeSession()   // its tool call stays unanswered; the next exchange gets a new one
-            if (said.isEmpty()) {
-                shrug()
-                return
-            }
-            state = State.THINKING
-            armReplyTimeout()
-            ask(said)
         }
 
         override fun onFaces(feelings: List<Expression>) {
@@ -372,11 +335,6 @@ class Brain(
         override fun onAudio(pcm: ByteArray, bytesBefore: Long) {
             // Socket thread. Anything arriving while idle is a reply to something ACMO gave up on.
             if (!current()) return
-            if (ears) {
-                // It spoke instead of calling the tool. Its voice is not wanted; what was heard so far is.
-                main.post { if (current()) onHeard("") }
-                return
-            }
             if (playing != null) return   // a console line has the player; nothing the session sends now is for it
             val st = state
             if (st != State.LISTENING && st != State.THINKING && st != State.SPEAKING) return
@@ -430,7 +388,7 @@ class Brain(
             if (self.resumed && !self.ready && state == State.LISTENING) {
                 // A stale handle, most likely. Once more, from scratch.
                 resumptionHandle = null
-                val s = openSession(ears = false)
+                val s = openSession()
                 mic?.sink = s::sendAudio
                 return
             }
@@ -444,56 +402,11 @@ class Brain(
     private fun newReply(): Reply {
         dropReply()
         onError?.invoke(null)
-        // Claude writes it when ElevenLabs can say it; otherwise Gemini answers in its own voice.
-        val viaClaude = claude != null && eleven != null && !eleven.limited
-        if (viaClaude) {
-            // Both connections open while the person talks (or Claude writes), not after: ~0.3-1 s each on the tablet's Wi-Fi.
-            eleven?.warm()
-            scope.launch(Dispatchers.IO) { runCatching { claude?.warm() }.onFailure { Log.d(TAG, "Claude warm-up failed: ${it.message}") } }
-        }
-        return Reply(viaClaude).also { reply = it }
-    }
-
-    /**
-     * Claude's answer to [said], streamed into the reply of this exchange: the faces first, then the text,
-     * each whole sentence off to ElevenLabs as soon as it is written. Everything Claude hands over is posted
-     * to the main thread in order, and dropped there if this exchange is over by then.
-     */
-    private fun ask(said: String) {
-        val r = reply ?: return
-        val c = claude ?: return
-        val asked = turns + said
-        r.asking = scope.launch(Dispatchers.IO) {
-            try {
-                val answer = c.answer(
-                    asked,
-                    onFeelings = { f -> main.post { if (reply === r) planFaces(f) } },
-                    onText = { words ->
-                        ensureActive()   // a dropped reply stops reading, which closes the stream
-                        main.post { if (reply === r) r.words(words) }
-                    },
-                )
-                main.post {
-                    if (reply !== r) return@post
-                    turns += said
-                    turns += answer.text
-                    if (faces.isEmpty()) planFaces(answer.feelings)   // the text came before the feelings
-                    Log.i(TAG, "said: \"${answer.text}\"")
-                    r.turnDone()
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Claude failed", e)
-                main.post { if (reply === r) fail("Claude: ${e.message ?: e.javaClass.simpleName}") }
-            }
-        }
-    }
-
-    private fun planFaces(feelings: List<Expression>) {
-        faces = feelings
-        setFace(feelings.first())
-        Log.i(TAG, "faces: ${feelings.joinToString(" ") { it.label }}")
+        // Gemini's own voice unless acmo.conf asks for ElevenLabs and ElevenLabs can say it.
+        val elevenVoice = ELEVEN_VOICE && eleven != null && !eleven.limited
+        // Its connection opens while the person talks, not after: ~0.3-1 s on the tablet's Wi-Fi.
+        if (elevenVoice) eleven?.warm()
+        return Reply(fallen = !elevenVoice).also { reply = it }
     }
 
     /** Forgets the reply in progress, and stops ElevenLabs saying it. The players are the caller's to stop. */
@@ -503,7 +416,8 @@ class Brain(
     }
 
     /**
-     * One Gemini reply on its way out. Each sentence goes to ElevenLabs as soon as Gemini's transcript
+     * One Gemini reply on its way out. Played in Gemini's own voice as it arrives when [fallen] from the
+     * start (the default); otherwise each sentence goes to ElevenLabs as soon as Gemini's transcript
      * finishes it, and they play one after another through one player, so ACMO starts talking about a
      * sentence into Gemini's answer rather than after all of it. The planned faces change where each
      * sentence begins. Gemini's own audio is held back all the while; if ElevenLabs fails, [fallBack]
@@ -513,16 +427,12 @@ class Brain(
      * it plays, so the next piece is usually in the player before the one ahead of it is heard out.
      */
     private inner class Reply(
-        /** Claude writes the words and nothing comes from Gemini but what it heard; there is no voice to fall back on. */
-        val viaClaude: Boolean,
+        /** Gemini's own voice plays the reply; written on the main thread only. */
+        private var fallen: Boolean,
     ) {
-        /** Claude at work on the answer. */
-        var asking: Job? = null
-
         // Gemini's voice: what has come and not been played, and its player once fallen back. Guarded by held.
         private val held = ArrayList<ByteArray>()
         private var gemini: AudioOut? = null
-        private var fallen = !viaClaude && (eleven == null || eleven.limited)   // written on the main thread only
         private val geminiCues = ArrayList<Pair<Long, Expression>>()   // where Gemini's voice changes face
         private var geminiFace = 0
 
@@ -571,13 +481,6 @@ class Brain(
             if (!fallen) send(Sentence.whole(text.substring(sent)))
         }
 
-        /** A few more words of Claude's answer: each sentence goes to ElevenLabs once it is whole. */
-        fun words(words: String) {
-            if (dropped) return
-            text.append(words)
-            send(Sentence.whole(text.substring(sent)))
-        }
-
         /** Gemini's turn is over: the rest of the transcript goes out, whole sentences or not. */
         fun turnDone() {
             if (dropped) return
@@ -595,7 +498,6 @@ class Brain(
 
         fun drop() {
             dropped = true
-            asking?.cancel()
             call?.cancel()
             call = null
             pending.clear()
@@ -667,11 +569,7 @@ class Brain(
         /** ElevenLabs could not say it: Gemini's voice takes over, from the start. */
         private fun fallBack(why: String) {
             if (fallen || dropped) return
-            if (viaClaude) {
-                fail(why)
-                return
-            }
-            Log.w(TAG, "$why; the reply falls back to Gemini's voice")
+            Log.w(TAG,"$why; the reply falls back to Gemini's voice")
             call?.cancel()
             call = null
             pending.clear()
@@ -977,7 +875,6 @@ class Brain(
             if (state == State.IDLE) {
                 closeSession()
                 resumptionHandle = null
-                turns.clear()
                 Log.i(TAG, "forgot the conversation")
             }
         }
@@ -985,6 +882,13 @@ class Brain(
 
     companion object {
         private const val TAG = "Brain"
+
+        /** Whether the conversation speaks in the ElevenLabs voice rather than Gemini's own (acmo.conf). */
+        val ELEVEN_VOICE: Boolean = when (val v = AcmoConfig.string("conversation.voice")) {
+            "gemini" -> false
+            "elevenlabs" -> true
+            else -> error("conversation.voice must be gemini or elevenlabs, not \"$v\"")
+        }
 
         /** How long ACMO keeps the thread of a conversation after the last exchange. */
         val MEMORY_MS: Long = AcmoConfig.long("brain.memory_ms")

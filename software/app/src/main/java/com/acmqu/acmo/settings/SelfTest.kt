@@ -3,7 +3,6 @@ package com.acmqu.acmo.settings
 import android.content.Context
 import android.util.Log
 import com.acmqu.acmo.BuildConfig
-import com.acmqu.acmo.claude.Claude
 import com.acmqu.acmo.gemini.Personality
 import com.acmqu.acmo.remote.RobotLink
 import com.acmqu.acmo.voice.ElevenLabs
@@ -27,9 +26,6 @@ class SelfTest(private val context: Context, private val robot: RobotLink) {
             get("Gemini", BuildConfig.GEMINI_API_KEY,
                 "https://generativelanguage.googleapis.com/v1beta/models/${Personality.MODEL.removePrefix("models/")}") {
                 header("x-goog-api-key", it)
-            },
-            get("Claude", BuildConfig.CLAUDE_API_KEY, "https://api.anthropic.com/v1/models/${Claude.MODEL}") {
-                header("x-api-key", it).header("anthropic-version", "2023-06-01")
             },
             // The voice MainActivity speaks with, not /v1/user: this key lacks user_read, so that answers 401 even when TTS works.
             get("ElevenLabs", BuildConfig.ELEVENLABS_API_KEY, "${ElevenLabs.BASE_URL}/v1/voices/${ElevenLabs.DEFAULT_VOICE_ID}") {

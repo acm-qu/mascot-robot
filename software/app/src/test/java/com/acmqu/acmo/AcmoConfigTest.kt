@@ -1,6 +1,5 @@
 package com.acmqu.acmo
 
-import com.acmqu.acmo.claude.Claude
 import com.acmqu.acmo.gemini.Personality
 import com.acmqu.acmo.settings.Settings
 import com.acmqu.acmo.voice.AudioOut
@@ -49,16 +48,16 @@ class AcmoConfigTest {
     /** Reads every config-backed value from the real acmo.conf, so a typo there fails here and not on the tablet. */
     @Test
     fun `the real acmo conf has every key the app reads`() {
-        listOf(Personality.MODEL, Personality.VOICE, Claude.MODEL, Claude.THINKING, ElevenLabs.FAST_MODEL, ElevenLabs.EXPRESSIVE_MODEL, ElevenLabs.DEFAULT_VOICE_ID)
+        listOf(Personality.MODEL, Personality.VOICE, ElevenLabs.FAST_MODEL, ElevenLabs.EXPRESSIVE_MODEL, ElevenLabs.DEFAULT_VOICE_ID)
             .forEach { assertTrue(it.isNotBlank()) }
-        assertTrue(Personality.END_OF_SPEECH_MS > 0 && Claude.MAX_TOKENS > 0)
+        assertTrue(Personality.END_OF_SPEECH_MS > 0)
         assertTrue(Brain.MEMORY_MS > 0 && Brain.MAX_LISTEN_MS > 0 && Brain.REPLY_TIMEOUT_MS > 0)
         assertTrue(AudioOut.ROBOT_MIX in 0.0..1.0 && AudioOut.ROBOT_CARRIER_HZ > 0)
-        Claude.EFFORT.known()   // throws on an effort the SDK does not know
+        Brain.ELEVEN_VOICE   // throws unless conversation.voice is gemini or elevenlabs
         Settings.DEFAULT_SWATCH
         Settings.DEFAULT_BRIGHTNESS
         listOf("dark", "conversation", "dev_mode", "remote").forEach { AcmoConfig.boolean("defaults.$it") }
-        for (p in listOf(Personality.SYSTEM, Personality.REPLY_SYSTEM, Personality.EARS_SYSTEM)) {
+        for (p in listOf(Personality.SYSTEM)) {
             assertFalse(p, Regex("\\{[a-z_]+}").containsMatchIn(p))   // every placeholder filled
         }
     }

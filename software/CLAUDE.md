@@ -31,9 +31,9 @@ cd remote && npm run lint                    # eslint + scripts/check-words.mjs
 adb forward tcp:8765 tcp:8765                # lets the console reach the tablet's server at localhost:8765
 ```
 
-Secrets are read from `local.properties` (gitignored) or the environment, then baked into `BuildConfig`: `GEMINI_API_KEY`, `ELEVENLABS_API_KEY` and `CLAUDE_API_KEY`. Without the ElevenLabs key, `eleven` is null: Gemini's own voice is used and the console's `/say` returns 503. Built APKs contain the keys.
+Secrets are read from `local.properties` (gitignored) or the environment, then baked into `BuildConfig`: `GEMINI_API_KEY` and `ELEVENLABS_API_KEY`. Without the ElevenLabs key, `eleven` is null: Gemini's own voice is used and the console's `/say` returns 503. Built APKs contain the keys.
 
-**Everything else a person tunes lives in `../acmo.conf`** (the monorepo root): the system prompts, the model at each stage (Gemini Live, Claude, ElevenLabs fast/expressive), the Gemini and ElevenLabs voices, the robot voice effect, a few `Brain` timeouts, and the settings card's defaults. The `copyAcmoConfig` task copies it onto the classpath and `AcmoConfig` reads it, on the tablet and in unit tests alike. An edit needs a rebuild and reinstall. The Kotlin names (`Personality.MODEL`, `Claude.MODEL`, `ElevenLabs.DEFAULT_VOICE_ID`, ...) are kept as `val`s backed by it; `AcmoConfigTest` fails if a key the app reads is missing.
+**Everything else a person tunes lives in `../acmo.conf`** (the monorepo root): the system prompts, the model at each stage (Gemini Live, ElevenLabs fast/expressive), the conversation voice (`conversation.voice`: `gemini` or `elevenlabs`), the Gemini and ElevenLabs voices, the robot voice effect, a few `Brain` timeouts, and the settings card's defaults. The `copyAcmoConfig` task copies it onto the classpath and `AcmoConfig` reads it, on the tablet and in unit tests alike. An edit needs a rebuild and reinstall. The Kotlin names (`Personality.MODEL`, `ElevenLabs.DEFAULT_VOICE_ID`, ...) are kept as `val`s backed by it; `AcmoConfigTest` fails if a key the app reads is missing.
 
 The Vosk model lives in `app/src/main/assets/model-en-us/` (gitignored). Delete that folder to re-download it. The `uuid` file in it is how the app decides whether to unpack the model again on the device.
 
@@ -49,7 +49,7 @@ The Vosk model lives in `app/src/main/assets/model-en-us/` (gitignored). Delete 
    - The model calls the `set_faces` tool once per answer, with one `Expression` per sentence; the tool's enum is built from `Expression.entries`.
    - The session's resumption handle keeps memory across exchanges for `Brain.MEMORY_MS`.
    - Listener callbacks arrive on the main thread, except `onAudio`, which runs on the socket thread.
-3. `Brain.Reply` (an inner class) holds Gemini's own audio back:
+3. `Brain.Reply` (an inner class) plays Gemini's own voice as it arrives (`conversation.voice = gemini`, the default). With `elevenlabs`, it holds Gemini's audio back instead:
    - As the output transcript completes each sentence (`Sentence.whole`), that sentence goes to ElevenLabs, and the pieces play back to back through one `AudioOut`.
    - If ElevenLabs fails or there is no transcript, `fallBack` plays Gemini's held audio instead.
    - Faces change at sentence boundaries.

@@ -278,7 +278,7 @@ model can use (the enum in the schema is built from the same list).
 ## Tuning
 
 **`acmo.conf` at the monorepo root** sets the system prompts, the model at each
-stage (Gemini Live, Claude, ElevenLabs fast and expressive), the Gemini and
+stage (Gemini Live, ElevenLabs fast and expressive), the conversation voice, the Gemini and
 ElevenLabs voices, the robot voice effect, the conversation timeouts and the
 settings card's defaults. Each key is commented in the file. It is built into
 the APK, so **rebuild and reinstall after editing it**. The settings defaults
