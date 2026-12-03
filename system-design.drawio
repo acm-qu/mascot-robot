@@ -1,184 +1,184 @@
-<mxfile host="app.diagrams.net" agent="ACMO system-design generator" version="24.7.17" type="device">
+<mxfile host="Electron" agent="ACMO system-design generator" pages="11">
   <diagram id="acmo-p1" name="1 High-level system">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1250" math="0" shadow="0">
+    <mxGraphModel dx="1112" dy="829" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1250" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="g_cloud" value="Internet: cloud services" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f7f2f9;strokeColor=#9673a6;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="480" y="20" width="1020" height="200" as="geometry" />
+        <mxCell id="g_cloud" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f7f2f9;strokeColor=#9673a6;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="Internet: cloud services" vertex="1">
+          <mxGeometry height="200" width="1020" x="480" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="g_campus" value="Campus Wi-Fi (LAN + internet)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="480" y="250" width="1020" height="110" as="geometry" />
+        <mxCell id="g_campus" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="Campus Wi-Fi (LAN + internet)" vertex="1">
+          <mxGeometry height="110" width="1020" x="480" y="250" as="geometry" />
         </mxCell>
-        <mxCell id="g_laptop" value="Operator laptop (Mac)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f3faf2;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="20" y="390" width="420" height="300" as="geometry" />
+        <mxCell id="g_laptop" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f3faf2;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="Operator laptop (Mac)" vertex="1">
+          <mxGeometry height="300" width="420" x="20" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="g_robot" value="ACMO robot (tablet face on a two-wheeled chassis)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="480" y="390" width="1020" height="840" as="geometry" />
+        <mxCell id="g_robot" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="ACMO robot (tablet face on a two-wheeled chassis)" vertex="1">
+          <mxGeometry height="840" width="1020" x="480" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="g_ap" value="Board Wi-Fi AP &quot;mascot-robot&quot; (no internet)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff7ee;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="20" y="730" width="420" height="240" as="geometry" />
+        <mxCell id="g_ap" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff7ee;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="Board Wi-Fi AP &quot;mascot-robot&quot; (no internet)" vertex="1">
+          <mxGeometry height="240" width="420" x="20" y="730" as="geometry" />
         </mxCell>
-        <mxCell id="g_legend" value="Legend" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="1540" y="20" width="440" height="600" as="geometry" />
+        <mxCell id="g_legend" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" value="Legend" vertex="1">
+          <mxGeometry height="600" width="440" x="1540" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="gemini" value="&lt;b&gt;Google Gemini Live API&lt;/b&gt;&lt;br&gt;wss://generativelanguage.googleapis.com&lt;br&gt;BidiGenerateContent, model gemini-3.8-live&lt;br&gt;server VAD (800 ms); hands the whole answer back&lt;br&gt;in a say tool call: text only, no audio made&lt;br&gt;(voice = gemini: set_faces + its own voice, Puck)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="500" y="60" width="380" height="110" as="geometry" />
+        <mxCell id="gemini" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Google Gemini Live API&lt;/b&gt;&lt;br&gt;wss://generativelanguage.googleapis.com&lt;br&gt;BidiGenerateContent, model gemini-3.8-live&lt;br&gt;server VAD (800 ms); hands the whole answer back&lt;br&gt;in a say tool call: text only, no audio made&lt;br&gt;(voice = gemini: set_faces + its own voice, Puck)" vertex="1">
+          <mxGeometry height="110" width="380" x="500" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="eleven" value="&lt;b&gt;ElevenLabs text-to-speech API&lt;/b&gt;&lt;br&gt;https://api.elevenlabs.io&lt;br&gt;POST /v1/text-to-speech/{voice}&lt;br&gt;   /stream/with-timestamps (pcm_24000)&lt;br&gt;elevenlabs.model = eleven_v3 for every line&lt;br&gt;custom ACMO voice (elevenlabs.voice_id)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="920" y="60" width="440" height="110" as="geometry" />
+        <mxCell id="eleven" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;ElevenLabs text-to-speech API&lt;/b&gt;&lt;br&gt;https://api.elevenlabs.io&lt;br&gt;POST /v1/text-to-speech/{voice}&lt;br&gt;   /stream/with-timestamps (pcm_24000)&lt;br&gt;elevenlabs.model = eleven_v3 for every line&lt;br&gt;custom ACMO voice (elevenlabs.voice_id)" vertex="1">
+          <mxGeometry height="110" width="440" x="920" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="router" value="&lt;b&gt;Campus Wi-Fi access point / router&lt;/b&gt;&lt;br&gt;tablet joins it (low-latency Wi-Fi lock held)&lt;br&gt;operator laptop joins it too" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1100" y="285" width="340" height="60" as="geometry" />
+        <mxCell id="router" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Campus Wi-Fi access point / router&lt;/b&gt;&lt;br&gt;tablet joins it (low-latency Wi-Fi lock held)&lt;br&gt;operator laptop joins it too" vertex="1">
+          <mxGeometry height="60" width="340" x="1100" y="285" as="geometry" />
         </mxCell>
-        <mxCell id="console" value="&lt;b&gt;Remote console (Next.js, software/remote)&lt;/b&gt;&lt;br&gt;npm run dev -&amp;gt; http://localhost:3000&lt;br&gt;type a line, pick a face, Send / Send now / Stop&lt;br&gt;-&amp;gt; tablet :8765 POST /say, /stop; GET /state&lt;br&gt;polls /state every 500 ms (CORS, no auth)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="40" y="430" width="380" height="90" as="geometry" />
+        <mxCell id="console" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Remote console (Next.js, software/remote)&lt;/b&gt;&lt;br&gt;npm run dev -&amp;gt; http://localhost:3000&lt;br&gt;type a line, pick a face, Send / Send now / Stop&lt;br&gt;-&amp;gt; tablet :8765 POST /say, /stop; GET /state&lt;br&gt;polls /state every 500 ms (CORS, no auth)" vertex="1">
+          <mxGeometry height="90" width="380" x="40" y="430" as="geometry" />
         </mxCell>
-        <mxCell id="adb" value="&lt;b&gt;adb (Android platform-tools)&lt;/b&gt;&lt;br&gt;installs the APK (USB-C or wireless debugging)&lt;br&gt;adb forward tcp:8765 tcp:8765 for the console&lt;br&gt;adb logcat -s Brain MicPipeline RobotLink" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="40" y="570" width="380" height="80" as="geometry" />
+        <mxCell id="adb" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;adb (Android platform-tools)&lt;/b&gt;&lt;br&gt;installs the APK (USB-C or wireless debugging)&lt;br&gt;adb forward tcp:8765 tcp:8765 for the console&lt;br&gt;adb logcat -s Brain MicPipeline RobotLink" vertex="1">
+          <mxGeometry height="80" width="380" x="40" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="tablet" value="&lt;b&gt;Tablet: Redmi Pad 2 (Android 16)&lt;/b&gt;&lt;br&gt;ACMO face app (Kotlin, com.acmqu.acmo): full-screen face, kiosk&lt;br&gt;mic + speaker; Vosk wake word on the tablet (offline)&lt;br&gt;NanoHTTPD remote server on :8765&lt;br&gt;USB host: RobotLink writes the face to the board" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="500" y="430" width="560" height="90" as="geometry" />
+        <mxCell id="tablet" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Tablet: Redmi Pad 2 (Android 16)&lt;/b&gt;&lt;br&gt;ACMO face app (Kotlin, com.acmqu.acmo): full-screen face, kiosk&lt;br&gt;mic + speaker; Vosk wake word on the tablet (offline)&lt;br&gt;NanoHTTPD remote server on :8765&lt;br&gt;USB host: RobotLink writes the face to the board" vertex="1">
+          <mxGeometry height="90" width="560" x="500" y="430" as="geometry" />
         </mxCell>
-        <mxCell id="board" value="&lt;b&gt;Wheel board: Arduino UNO R4 WiFi&lt;/b&gt;&lt;br&gt;RA4M1 MCU + on-board ESP32-S3 (Wi-Fi, USB)&lt;br&gt;sketch hardware/wheel-control&lt;br&gt;serial words -&amp;gt; emotion routines&lt;br&gt;own Wi-Fi AP + joystick web page&lt;br&gt;20 ms control loop, 500 ms link failsafe" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="500" y="720" width="400" height="110" as="geometry" />
+        <mxCell id="board" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Wheel board: Arduino UNO R4 WiFi&lt;/b&gt;&lt;br&gt;RA4M1 MCU + on-board ESP32-S3 (Wi-Fi, USB)&lt;br&gt;sketch hardware/wheel-control&lt;br&gt;serial words -&amp;gt; emotion routines&lt;br&gt;own Wi-Fi AP + joystick web page&lt;br&gt;20 ms control loop, 500 ms link failsafe" vertex="1">
+          <mxGeometry height="110" width="400" x="500" y="720" as="geometry" />
         </mxCell>
-        <mxCell id="l298n" value="&lt;b&gt;L298N dual H-bridge&lt;/b&gt;&lt;br&gt;ENA / IN1 / IN2 -&amp;gt; right wheel (OUT1/OUT2)&lt;br&gt;IN3 / IN4 / ENB -&amp;gt; left wheel (OUT3/OUT4)&lt;br&gt;ENA / ENB jumpers removed (PWM from board)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1100" y="720" width="380" height="80" as="geometry" />
+        <mxCell id="l298n" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;L298N dual H-bridge&lt;/b&gt;&lt;br&gt;ENA / IN1 / IN2 -&amp;gt; right wheel (OUT1/OUT2)&lt;br&gt;IN3 / IN4 / ENB -&amp;gt; left wheel (OUT3/OUT4)&lt;br&gt;ENA / ENB jumpers removed (PWM from board)" vertex="1">
+          <mxGeometry height="80" width="380" x="1100" y="720" as="geometry" />
         </mxCell>
-        <mxCell id="motors" value="&lt;b&gt;2 x DC motors (left + right wheel)&lt;/b&gt;&lt;br&gt;open loop: no encoders&lt;br&gt;polarity per wheel: LEFT/RIGHT_INVERT" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1100" y="900" width="380" height="60" as="geometry" />
+        <mxCell id="motors" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;2 x 12 V DC motors (left + right wheel)&lt;/b&gt;&lt;br&gt;open loop: no encoders&lt;br&gt;polarity per wheel: LEFT/RIGHT_INVERT" vertex="1">
+          <mxGeometry height="60" width="380" x="1100" y="900" as="geometry" />
         </mxCell>
-        <mxCell id="servo" value="&lt;b&gt;Head servo: Hitec HS-5998MG&lt;/b&gt;&lt;br&gt;signal D11, 50 Hz, 500-2400 us pulse&lt;br&gt;power: 5-6 V rail with common ground,&lt;br&gt;never the R4's 5V pin (2-3 A at stall)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="500" y="990" width="400" height="80" as="geometry" />
+        <mxCell id="servo" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Head servo: Hitec HS-685MG&lt;/b&gt;&lt;br&gt;signal D11, 50 Hz, 500-2400 us pulse&lt;br&gt;power: buck converter off the LiPo (6 V max),&lt;br&gt;common ground; never the R4&#x27;s 5V pin" vertex="1">
+          <mxGeometry height="80" width="400" x="500" y="990" as="geometry" />
         </mxCell>
-        <mxCell id="power" value="&lt;b&gt;Motor supply / battery&lt;/b&gt;&lt;br&gt;-&amp;gt; L298N +12V terminal and GND&lt;br&gt;type, voltage, servo regulator: unverified&lt;br&gt;common ground with the board" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1100" y="1060" width="380" height="80" as="geometry" />
+        <mxCell id="power" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;LiPo 4S 14.8 V, 2800 mAh&lt;/b&gt;&lt;br&gt;-&amp;gt; L298N +12V terminal and GND&lt;br&gt;-&amp;gt; buck converter -&amp;gt; servo&lt;br&gt;common ground with the board" vertex="1">
+          <mxGeometry height="80" width="380" x="1100" y="1060" as="geometry" />
         </mxCell>
-        <mxCell id="phone" value="&lt;b&gt;Operator phone / laptop browser&lt;/b&gt;&lt;br&gt;joins mascot-robot (WPA2, 8+ char password)&lt;br&gt;opens http://192.168.4.1 (joystick page)&lt;br&gt;GET /drive 20 Hz while driving, 5 Hz idle;&lt;br&gt;/enable, /stop, /move, /servo" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="40" y="770" width="380" height="90" as="geometry" />
+        <mxCell id="phone" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Operator phone / laptop browser&lt;/b&gt;&lt;br&gt;joins mascot-robot (WPA2, 8+ char password)&lt;br&gt;opens http://192.168.4.1 (joystick page)&lt;br&gt;GET /drive 20 Hz while driving, 5 Hz idle;&lt;br&gt;/enable, /stop, /move, /servo" vertex="1">
+          <mxGeometry height="90" width="380" x="40" y="770" as="geometry" />
         </mxCell>
-        <mxCell id="apnote" value="The tablet never joins this AP: it stays on&lt;br&gt;campus Wi-Fi and reaches the board over USB." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="40" y="890" width="380" height="50" as="geometry" />
+        <mxCell id="apnote" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="The tablet never joins this AP: it stays on&lt;br&gt;campus Wi-Fi and reaches the board over USB." vertex="1">
+          <mxGeometry height="50" width="380" x="40" y="890" as="geometry" />
         </mxCell>
-        <mxCell id="lg_t" value="&lt;b&gt;Tablet / Android app&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="60" width="400" height="30" as="geometry" />
+        <mxCell id="lg_t" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Tablet / Android app&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="lg_c" value="&lt;b&gt;Cloud service&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="98" width="400" height="30" as="geometry" />
+        <mxCell id="lg_c" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Cloud service&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="98" as="geometry" />
         </mxCell>
-        <mxCell id="lg_l" value="&lt;b&gt;Operator laptop / console&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="136" width="400" height="30" as="geometry" />
+        <mxCell id="lg_l" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Operator laptop / console&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="136" as="geometry" />
         </mxCell>
-        <mxCell id="lg_b" value="&lt;b&gt;Wheel board / firmware / driver&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="174" width="400" height="30" as="geometry" />
+        <mxCell id="lg_b" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Wheel board / firmware / driver&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="174" as="geometry" />
         </mxCell>
-        <mxCell id="lg_p" value="&lt;b&gt;Power / motors / servo&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="212" width="400" height="30" as="geometry" />
+        <mxCell id="lg_p" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Power / motors / servo&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="212" as="geometry" />
         </mxCell>
-        <mxCell id="lg_n" value="&lt;b&gt;Network&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="250" width="400" height="30" as="geometry" />
+        <mxCell id="lg_n" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Network&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="250" as="geometry" />
         </mxCell>
-        <mxCell id="lg_note" value="&lt;b&gt;Note&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="288" width="400" height="30" as="geometry" />
+        <mxCell id="lg_note" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Note&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="288" as="geometry" />
         </mxCell>
-        <mxCell id="lg_dash" value="&lt;b&gt;Dashed border = unverified / assumed / planned&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="326" width="400" height="30" as="geometry" />
+        <mxCell id="lg_dash" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" value="&lt;b&gt;Dashed border = unverified / assumed / planned&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="400" x="1560" y="326" as="geometry" />
         </mxCell>
-        <mxCell id="lga_audio" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="382" width="10" height="10" as="geometry" />
+        <mxCell id="lga_audio" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="382" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_audio" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="382" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_audio" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="382" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_audio" value="audio / app internals" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="372" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_audio" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="audio / app internals" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="372" as="geometry" />
         </mxCell>
-        <mxCell id="lga_cloud" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="420" width="10" height="10" as="geometry" />
+        <mxCell id="lga_cloud" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_cloud" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="420" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_cloud" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_cloud" value="cloud API traffic" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="410" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_cloud" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="cloud API traffic" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="410" as="geometry" />
         </mxCell>
-        <mxCell id="lga_http" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="458" width="10" height="10" as="geometry" />
+        <mxCell id="lga_http" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="458" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_http" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="458" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_http" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="458" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_http" value="console HTTP" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="448" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_http" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="console HTTP" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="448" as="geometry" />
         </mxCell>
-        <mxCell id="lga_serial" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="496" width="10" height="10" as="geometry" />
+        <mxCell id="lga_serial" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="496" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_serial" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="496" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_serial" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="496" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_serial" value="USB serial / board signals" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="486" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_serial" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="USB serial / board signals" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="486" as="geometry" />
         </mxCell>
-        <mxCell id="lga_pwr" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="534" width="10" height="10" as="geometry" />
+        <mxCell id="lga_pwr" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="534" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_pwr" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="534" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_pwr" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="534" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_pwr" value="power" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="524" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_pwr" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="power" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="524" as="geometry" />
         </mxCell>
-        <mxCell id="lga_net" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1560" y="572" width="10" height="10" as="geometry" />
+        <mxCell id="lga_net" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1560" y="572" as="geometry" />
         </mxCell>
-        <mxCell id="lgb_net" value="" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1680" y="572" width="10" height="10" as="geometry" />
+        <mxCell id="lgb_net" parent="1" style="shape=ellipse;fillColor=none;strokeColor=none;html=1;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1680" y="572" as="geometry" />
         </mxCell>
-        <mxCell id="lgt_net" value="physical Wi-Fi link" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1710" y="562" width="250" height="30" as="geometry" />
+        <mxCell id="lgt_net" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="physical Wi-Fi link" vertex="1">
+          <mxGeometry height="30" width="250" x="1710" y="562" as="geometry" />
         </mxCell>
-        <mxCell id="hl_note" value="&lt;b&gt;Who talks to whom&lt;/b&gt;&lt;br&gt;Conversation: tablet &amp;lt;-&amp;gt; Gemini Live (WebSocket):&lt;br&gt;Gemini hears, ends the turn, writes the answer.&lt;br&gt;Default (conversation.voice = elevenlabs): Gemini&lt;br&gt;returns the whole answer in a say tool call (no&lt;br&gt;audio); ElevenLabs v3 speaks it as one line. No&lt;br&gt;fallback voice: an error is a sad face + apology.&lt;br&gt;conversation.voice = gemini: Gemini speaks itself.&lt;br&gt;Console lines: laptop -&amp;gt; tablet :8765 -&amp;gt; ElevenLabs.&lt;br&gt;Faces: tablet -&amp;gt; board over USB, one word per line.&lt;br&gt;Driving by hand: phone -&amp;gt; board AP (192.168.4.1)." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1540" y="650" width="440" height="180" as="geometry" />
+        <mxCell id="hl_note" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Who talks to whom&lt;/b&gt;&lt;br&gt;Conversation: tablet &amp;lt;-&amp;gt; Gemini Live (WebSocket):&lt;br&gt;Gemini hears, ends the turn, writes the answer.&lt;br&gt;Default (conversation.voice = elevenlabs): Gemini&lt;br&gt;returns the whole answer in a say tool call (no&lt;br&gt;audio); ElevenLabs v3 speaks it as one line. No&lt;br&gt;fallback voice: an error is a sad face + apology.&lt;br&gt;conversation.voice = gemini: Gemini speaks itself.&lt;br&gt;Console lines: laptop -&amp;gt; tablet :8765 -&amp;gt; ElevenLabs.&lt;br&gt;Faces: tablet -&amp;gt; board over USB, one word per line.&lt;br&gt;Driving by hand: phone -&amp;gt; board AP (192.168.4.1)." vertex="1">
+          <mxGeometry height="180" width="440" x="1540" y="650" as="geometry" />
         </mxCell>
-        <mxCell id="e1" value="WSS, new session per exchange&lt;br&gt;prompt + history + mic PCM up&lt;br&gt;say {feelings, text} down" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;exitX=0.1786;exitY=0;entryX=0.2632;entryY=1;" edge="1" parent="1" source="tablet" target="gemini">
+        <mxCell id="e1" edge="1" parent="1" source="tablet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;exitX=0.1786;exitY=0;entryX=0.2632;entryY=1;" target="gemini" value="WSS, new session per exchange&lt;br&gt;prompt + history + mic PCM up&lt;br&gt;say {feelings, text} down">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="HTTPS&lt;br&gt;whole answer / console line up&lt;br&gt;24 kHz PCM + char timing down" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;exitX=0.8571;exitY=0;entryX=0.1818;entryY=1;" edge="1" parent="1" source="tablet" target="eleven">
+        <mxCell id="e2" edge="1" parent="1" source="tablet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;exitX=0.8571;exitY=0;entryX=0.1818;entryY=1;" target="eleven" value="HTTPS&lt;br&gt;whole answer / console line up&lt;br&gt;24 kHz PCM + char timing down">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" value="Wi-Fi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;endArrow=none;dashed=1;exitX=1;exitY=0.2;entryX=0.3;entryY=1;" edge="1" parent="1" source="tablet" target="router">
+        <mxCell id="e3" edge="1" parent="1" source="tablet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;endArrow=none;dashed=1;exitX=1;exitY=0.2;entryX=0.3;entryY=1;" target="router" value="Wi-Fi">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" value="internet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;endArrow=none;dashed=1;exitX=0.5;exitY=0;entryX=0.7955;entryY=1;" edge="1" parent="1" source="router" target="eleven">
+        <mxCell id="e4" edge="1" parent="1" source="router" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=1.5;endArrow=none;dashed=1;exitX=0.5;exitY=0;entryX=0.7955;entryY=1;" target="eleven" value="internet">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.4;entryX=0;entryY=0.3;" edge="1" parent="1" source="console" target="tablet">
+        <mxCell id="e5" edge="1" parent="1" source="console" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.4;entryX=0;entryY=0.3;" target="tablet" value="HTTP">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.3;entryX=0;entryY=0.85;" edge="1" parent="1" source="adb" target="tablet">
+        <mxCell id="e6" edge="1" parent="1" source="adb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.3;entryX=0;entryY=0.85;" target="tablet" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" value="USB-C cable, CDC-ACM&lt;br&gt;115200 8N1, one word&lt;br&gt;per line (&quot;happy&quot;, &quot;test&quot;)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;exitX=0.1429;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="tablet" target="board">
+        <mxCell id="e7" edge="1" parent="1" source="tablet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;exitX=0.1429;exitY=1;entryX=0.2;entryY=0;" target="board" value="USB-C cable: CDC-ACM 115200 8N1,&lt;br&gt;one word per line (&quot;happy&quot;, &quot;test&quot;);&lt;br&gt;also powers the board">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" value="&quot;test: ok | refused ... |&lt;br&gt;failed ...&quot; + log lines" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.8;exitY=0;entryX=0.5714;entryY=1;" edge="1" parent="1" source="board" target="tablet">
+        <mxCell id="e8" edge="1" parent="1" source="board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.8;exitY=0;entryX=0.5714;entryY=1;" target="tablet" value="&quot;test: ok | refused ... |&lt;br&gt;failed ...&quot; + log lines">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="phone" target="board">
+        <mxCell id="e9" edge="1" parent="1" source="phone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" target="board" value="HTTP">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" value="6 signals (page 10)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="board" target="l298n">
+        <mxCell id="e10" edge="1" parent="1" source="board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" target="l298n" value="6 signals (page 10)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" value="OUT1-OUT4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="l298n" target="motors">
+        <mxCell id="e11" edge="1" parent="1" source="l298n" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="motors" value="OUT1-OUT4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" value="D11 signal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="board" target="servo">
+        <mxCell id="e12" edge="1" parent="1" source="board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="servo" value="D11 signal">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e13" value="+12V" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.3;entryX=1;entryY=0.75;" edge="1" parent="1" source="power" target="l298n">
+        <mxCell id="e13" edge="1" parent="1" source="power" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.3;entryX=1;entryY=0.75;" target="l298n" value="14.8 V">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1490" y="1092" />
@@ -186,25 +186,25 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" value="5-6 V (assumed regulator)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="power" target="servo">
+        <mxCell id="e14" edge="1" parent="1" source="power" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" target="servo" value="Buck converter 5-6 V">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" edge="1" parent="1" source="lga_audio" target="lgb_audio">
+        <mxCell id="e15" edge="1" parent="1" source="lga_audio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" target="lgb_audio" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" edge="1" parent="1" source="lga_cloud" target="lgb_cloud">
+        <mxCell id="e16" edge="1" parent="1" source="lga_cloud" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" target="lgb_cloud" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" edge="1" parent="1" source="lga_http" target="lgb_http">
+        <mxCell id="e17" edge="1" parent="1" source="lga_http" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" target="lgb_http" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" edge="1" parent="1" source="lga_serial" target="lgb_serial">
+        <mxCell id="e18" edge="1" parent="1" source="lga_serial" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" target="lgb_serial" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" edge="1" parent="1" source="lga_pwr" target="lgb_pwr">
+        <mxCell id="e19" edge="1" parent="1" source="lga_pwr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=none;" target="lgb_pwr" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;dashed=1;edgeStyle=none;" edge="1" parent="1" source="lga_net" target="lgb_net">
+        <mxCell id="e20" edge="1" parent="1" source="lga_net" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;dashed=1;edgeStyle=none;" target="lgb_net" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -251,7 +251,7 @@
         <mxCell id="bcfg" value="&lt;b&gt;BuildConfig&lt;/b&gt;&lt;br&gt;GEMINI_API_KEY, ELEVENLABS_API_KEY&lt;br&gt;(from local.properties at build time)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1380" y="120" width="340" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="brain" value="&lt;b&gt;Brain (state machine, main thread)&lt;/b&gt;&lt;br&gt;BOOTING -&amp;gt; IDLE -&amp;gt; LISTENING -&amp;gt; THINKING -&amp;gt; SPEAKING&lt;br&gt;implements MicPipeline.Listener + RemoteServer.Host&lt;br&gt;SessionListener: onSay (default) / onFaces + onAudio&lt;br&gt;Reply.say(text): whole answer -&amp;gt; one ElevenLabs line;&lt;br&gt;   or Gemini's own voice (conversation.voice = gemini)&lt;br&gt;turns: history replayed into each new say session&lt;br&gt;queue of console lines (Entry), playNext()&lt;br&gt;setFace(e): FaceView + RobotLink, never twice in a row&lt;br&gt;fail(): SAD face + Speaker apology, then idle" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="brain" value="&lt;b&gt;Brain (state machine, main thread)&lt;/b&gt;&lt;br&gt;BOOTING -&amp;gt; IDLE -&amp;gt; LISTENING -&amp;gt; THINKING -&amp;gt; SPEAKING&lt;br&gt;implements MicPipeline.Listener + RemoteServer.Host&lt;br&gt;SessionListener: onSay (default) / onFaces + onAudio&lt;br&gt;Reply.say(text): whole answer -&amp;gt; one ElevenLabs line;&lt;br&gt;   or Gemini&#39;s own voice (conversation.voice = gemini)&lt;br&gt;turns: history replayed into each new say session&lt;br&gt;queue of console lines (Entry), playNext()&lt;br&gt;setFace(e): FaceView + RobotLink, never twice in a row&lt;br&gt;fail(): SAD face + Speaker apology, then idle" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="700" y="380" width="520" height="170" as="geometry" />
         </mxCell>
         <mxCell id="mic" value="&lt;b&gt;MicPipeline (thread acmo-mic)&lt;/b&gt;&lt;br&gt;AudioRecord 16 kHz mono, 100 ms chunks&lt;br&gt;modes: WAKE (Vosk) / STREAM (to sink) / PAUSED&lt;br&gt;no speech in 5 s while streaming -&amp;gt; onNothingHeard" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
@@ -430,7 +430,7 @@
         <mxCell id="sm_n2" value="&lt;b&gt;What closes the Gemini session&lt;/b&gt;&lt;br&gt;Default (say) path: onSay closes it after every exchange;&lt;br&gt;the next one opens fresh and replays turns as history.&lt;br&gt;interrupt() during a conversation (tap, /stop, now=true line)&lt;br&gt;brain.memory_ms (10 min) of quiet: turns + handle forgotten&lt;br&gt;gemini path: goAway while IDLE; stale handle -&amp;gt; reopen once" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="640" y="720" width="560" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="sm_n3" value="&lt;b&gt;Face per state&lt;/b&gt;&lt;br&gt;IDLE: idle   LISTENING: excited   nothing heard: surprised&lt;br&gt;THINKING / SPEAKING: the faces Gemini planned (say feelings),&lt;br&gt;one per sentence, changed by AudioOut cues; happy if none&lt;br&gt;console line: operator's face, then its [tag] faces&lt;br&gt;failure: sad" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="sm_n3" value="&lt;b&gt;Face per state&lt;/b&gt;&lt;br&gt;IDLE: idle   LISTENING: excited   nothing heard: surprised&lt;br&gt;THINKING / SPEAKING: the faces Gemini planned (say feelings),&lt;br&gt;one per sentence, changed by AudioOut cues; happy if none&lt;br&gt;console line: operator&#39;s face, then its [tag] faces&lt;br&gt;failure: sad" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1240" y="720" width="560" height="110" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="start(model):&lt;br&gt;Vosk model&lt;br&gt;loaded" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s_boot" target="s_idle">
@@ -581,7 +581,7 @@
         <mxCell id="seq_n" value="&lt;b&gt;Notes&lt;/b&gt;&lt;br&gt;Gemini Live is audio-only: TEXT output closes setup (1007), so a&lt;br&gt;say session asks for AUDIO but never gets any: say is unanswered.&lt;br&gt;No speechConfig, outputAudioTranscription or sessionResumption.&lt;br&gt;The answer is voiced whole: eleven_v3 sees all of it for intonation;&lt;br&gt;[tags] like [laughs] in the answer are voice directions.&lt;br&gt;Faces are cued by byte offset, so they change when heard.&lt;br&gt;Typed prompt (dev bar / adb intent): sendText() replaces the mic.&lt;br&gt;A tap on the face at any point: interrupt + idle." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1850" y="330" width="510" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="seq_bill" value="&lt;b&gt;Tokens and billing (per exchange, default path)&lt;/b&gt;&lt;br&gt;Gemini Live INPUT (a new session every exchange):&lt;br&gt;  system prompt (prompt.say) + say tool declaration&lt;br&gt;  + replayed history (turns from the last 10 min)&lt;br&gt;  + mic audio from the wake word until end of speech&lt;br&gt;Gemini Live OUTPUT: only the say call's text&lt;br&gt;  (about the answer + its feelings); no output audio&lt;br&gt;ElevenLabs (eleven_v3): characters of the answer text&lt;br&gt;  per reply, plus every remote-console line&lt;br&gt;Vosk wake word: on the tablet, free&lt;br&gt;voice = gemini instead: Gemini output audio is&lt;br&gt;  generated (billed); exact rates: see Google's pricing" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="seq_bill" value="&lt;b&gt;Tokens and billing (per exchange, default path)&lt;/b&gt;&lt;br&gt;Gemini Live INPUT (a new session every exchange):&lt;br&gt;  system prompt (prompt.say) + say tool declaration&lt;br&gt;  + replayed history (turns from the last 10 min)&lt;br&gt;  + mic audio from the wake word until end of speech&lt;br&gt;Gemini Live OUTPUT: only the say call&#39;s text&lt;br&gt;  (about the answer + its feelings); no output audio&lt;br&gt;ElevenLabs (eleven_v3): characters of the answer text&lt;br&gt;  per reply, plus every remote-console line&lt;br&gt;Vosk wake word: on the tablet, free&lt;br&gt;voice = gemini instead: Gemini output audio is&lt;br&gt;  generated (billed); exact rates: see Google&#39;s pricing" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1850" y="520" width="510" height="200" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="1. &quot;hey ACMO, ...&quot;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=none;exitX=1;exitY=0.0282;entryX=0;entryY=0.0282;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="ll_person" target="ll_mic">
@@ -772,7 +772,7 @@
         <mxCell id="say" value="&lt;b&gt;Brain.say(line, now)&lt;/b&gt;&lt;br&gt;Entry(id, line) into the queue&lt;br&gt;now: interrupt() + addFirst + playNext()&lt;br&gt;else: plays when IDLE / BOOTING;&lt;br&gt;a wake-word conversation ends first" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1500" y="40" width="380" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="pn" value="&lt;b&gt;Brain.playNext()&lt;/b&gt;&lt;br&gt;mic PAUSED, state SPEAKING&lt;br&gt;opening face = Tags.opening(text)&lt;br&gt;   ?: the line's feeling&lt;br&gt;setFace -&amp;gt; FaceView + RobotLink&lt;br&gt;player(): one AudioOut for the line" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="pn" value="&lt;b&gt;Brain.playNext()&lt;/b&gt;&lt;br&gt;mic PAUSED, state SPEAKING&lt;br&gt;opening face = Tags.opening(text)&lt;br&gt;   ?: the line&#39;s feeling&lt;br&gt;setFace -&amp;gt; FaceView + RobotLink&lt;br&gt;player(): one AudioOut for the line" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1500" y="300" width="380" height="150" as="geometry" />
         </mxCell>
         <mxCell id="tg" value="&lt;b&gt;Tags (remote/Tags.kt)&lt;/b&gt;&lt;br&gt;[word] = ElevenLabs v3 audio tag&lt;br&gt;(direction, stays in the text)&lt;br&gt;face words -&amp;gt; FaceTag(index, face)&lt;br&gt;every line: eleven_v3" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
@@ -784,7 +784,7 @@
         <mxCell id="fc" value="&lt;b&gt;Sink.timed -&amp;gt; FaceCues.feed&lt;/b&gt;&lt;br&gt;char start offsets -&amp;gt; byte offsets&lt;br&gt;tag index reached -&amp;gt;&lt;br&gt;   Cue(atByte, face)&lt;br&gt;AudioOut.cue(atByte) -&amp;gt; setFace" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="390" y="300" width="300" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="fv" value="&lt;b&gt;FaceView + RobotLink&lt;/b&gt;&lt;br&gt;face changes when the tag's&lt;br&gt;position is heard&lt;br&gt;board gets the label (USB)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="fv" value="&lt;b&gt;FaceView + RobotLink&lt;/b&gt;&lt;br&gt;face changes when the tag&#39;s&lt;br&gt;position is heard&lt;br&gt;board gets the label (USB)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="20" y="300" width="300" height="150" as="geometry" />
         </mxCell>
         <mxCell id="ao" value="&lt;b&gt;Sink.play -&amp;gt; AudioOut&lt;/b&gt;&lt;br&gt;24 kHz PCM, VoiceEffect ring mod&lt;br&gt;MouthGate -&amp;gt; mouth level&lt;br&gt;AudioTrack -&amp;gt; tablet speaker" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
@@ -879,7 +879,7 @@
         <mxCell id="rl" value="&lt;b&gt;RobotLink (Android USB host)&lt;/b&gt;&lt;br&gt;finds VID 0x2341 (device_filter.xml);&lt;br&gt;USB_DEVICE_ATTACHED grants access&lt;br&gt;claims the CDC data interface;&lt;br&gt;SET_LINE_CODING 115200 8N1,&lt;br&gt;SET_CONTROL_LINE_STATE&lt;br&gt;single io thread: bulkTransfer&lt;br&gt;   &quot;&amp;lt;label&amp;gt;\n&quot;, 200 ms timeout&lt;br&gt;write fails -&amp;gt; link closed, retried&lt;br&gt;   on the next face&lt;br&gt;re-sends the latest face on open" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="420" y="200" width="360" height="180" as="geometry" />
         </mxCell>
-        <mxCell id="rl_drain" value="&lt;b&gt;RobotLink drain thread&lt;/b&gt;&lt;br&gt;reads the board's lines (max 256 chars)&lt;br&gt;discards them (board log output),&lt;br&gt;except the reply an ask() waits for" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="rl_drain" value="&lt;b&gt;RobotLink drain thread&lt;/b&gt;&lt;br&gt;reads the board&#39;s lines (max 256 chars)&lt;br&gt;discards them (board log output),&lt;br&gt;except the reply an ask() waits for" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="420" y="620" width="360" height="80" as="geometry" />
         </mxCell>
         <mxCell id="usb" value="&lt;b&gt;USB-C cable&lt;/b&gt;&lt;br&gt;tablet = host, board = CDC-ACM device&lt;br&gt;on the R4 the ESP32-S3 bridges USB&lt;br&gt;to the RA4M1 UART (Serial): 115200&lt;br&gt;unverified on hardware (RobotLink.kt)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
@@ -1114,7 +1114,7 @@
         <mxCell id="row_close" value="&lt;b&gt;Close&lt;/b&gt;&lt;br&gt;hides the card" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="40" y="932" width="520" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="persist" value="&lt;b&gt;Persistence (Settings.kt)&lt;/b&gt;&lt;br&gt;SharedPreferences &quot;acmo&quot;; a value nobody changed yet&lt;br&gt;comes from acmo.conf defaults.* (dark, conversation,&lt;br&gt;dev_mode, remote, swatch, brightness).&lt;br&gt;Clear the app's data to fall back to the defaults.&lt;br&gt;elevenLimited is stored too (set on a 429)." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="persist" value="&lt;b&gt;Persistence (Settings.kt)&lt;/b&gt;&lt;br&gt;SharedPreferences &quot;acmo&quot;; a value nobody changed yet&lt;br&gt;comes from acmo.conf defaults.* (dark, conversation,&lt;br&gt;dev_mode, remote, swatch, brightness).&lt;br&gt;Clear the app&#39;s data to fall back to the defaults.&lt;br&gt;elevenLimited is stored too (set on a 429)." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="640" y="120" width="520" height="110" as="geometry" />
         </mxCell>
         <mxCell id="st_run" value="&lt;b&gt;SelfTest.run()&lt;/b&gt;&lt;br&gt;background Thread from SettingsPanel&lt;br&gt;runs the checks in order, collects failures&lt;br&gt;each HTTP check: 10 s call timeout" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
@@ -1385,7 +1385,7 @@
         <mxCell id="loop" value="&lt;b&gt;loop() (never delay())&lt;/b&gt;&lt;br&gt;server.handleClient()  (HTTP, time-bounded)&lt;br&gt;readSerial()           (every pass)&lt;br&gt;every LOOP_MS = 20 ms: controlStep(now)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="660" y="230" width="420" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="cstep" value="&lt;b&gt;controlStep(now)&lt;/b&gt;&lt;br&gt;serviceMove(now): a named move stamps lastCommand&lt;br&gt;now - lastCommand &amp;gt; 500 ms -&amp;gt; failsafe(), return&lt;br&gt;x, y = applyDeadzone(INVERT * webX / webY)&lt;br&gt;arcadeMix -&amp;gt; toPwm (0 if wheel disarmed) -&amp;gt; slew&lt;br&gt;driveWheel('L'), driveWheel('R'); report() 4 Hz" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="cstep" value="&lt;b&gt;controlStep(now)&lt;/b&gt;&lt;br&gt;serviceMove(now): a named move stamps lastCommand&lt;br&gt;now - lastCommand &amp;gt; 500 ms -&amp;gt; failsafe(), return&lt;br&gt;x, y = applyDeadzone(INVERT * webX / webY)&lt;br&gt;arcadeMix -&amp;gt; toPwm (0 if wheel disarmed) -&amp;gt; slew&lt;br&gt;driveWheel(&#39;L&#39;), driveWheel(&#39;R&#39;); report() 4 Hz" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="660" y="360" width="420" height="110" as="geometry" />
         </mxCell>
         <mxCell id="fs" value="&lt;b&gt;failsafe()&lt;/b&gt;&lt;br&gt;webX = webY = 0; speeds = 0; stopWheels()&lt;br&gt;cuts outright (no slew): stop ~0.5 s after loss&lt;br&gt;does not disarm; logs &quot;link lost -- motors cut&quot;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
@@ -1557,7 +1557,7 @@
         <mxCell id="l298" value="L298N dual H-bridge" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff7ee;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="900" y="60" width="420" height="720" as="geometry" />
         </mxCell>
-        <mxCell id="g_pwr" value="Power (from hardware/wheel-control/README.md)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fdf1f0;strokeColor=#b85450;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="g_pwr" value="Power" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fdf1f0;strokeColor=#b85450;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="20" y="830" width="1060" height="570" as="geometry" />
         </mxCell>
         <mxCell id="g_pinmap" value="Pin map (config.h, verified)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fff7ee;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
@@ -1644,10 +1644,10 @@
         <mxCell id="l_note2" value="+5V pin: not used&lt;br&gt;by the design&lt;br&gt;(unverified)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="1030" y="600" width="160" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="m_r" value="&lt;b&gt;Right DC motor&lt;/b&gt;&lt;br&gt;OUT1 / OUT2&lt;br&gt;RIGHT_INVERT = 1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="m_r" value="&lt;b&gt;Right 12 V DC motor&lt;/b&gt;&lt;br&gt;OUT1 / OUT2&lt;br&gt;RIGHT_INVERT = 1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1420" y="140" width="300" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="m_l" value="&lt;b&gt;Left DC motor&lt;/b&gt;&lt;br&gt;OUT3 / OUT4&lt;br&gt;LEFT_INVERT = 1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="m_l" value="&lt;b&gt;Left 12 V DC motor&lt;/b&gt;&lt;br&gt;OUT3 / OUT4&lt;br&gt;LEFT_INVERT = 1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1420" y="380" width="300" height="96" as="geometry" />
         </mxCell>
         <mxCell id="m_note" value="motor lead polarity: unverified; flip&lt;br&gt;LEFT/RIGHT_INVERT in config.h if a wheel&lt;br&gt;runs backwards" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
@@ -1656,28 +1656,28 @@
         <mxCell id="tablet" value="&lt;b&gt;Tablet (Redmi Pad 2)&lt;/b&gt;&lt;br&gt;USB host, USB-C&lt;br&gt;RobotLink, CDC-ACM&lt;br&gt;115200 8N1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="20" y="500" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="usbpow" value="board powered over this USB&lt;br&gt;from the tablet: unverified" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
+        <mxCell id="usbpow" value="the board is powered over this USB&lt;br&gt;by the tablet (Redmi Pad 2)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="20" y="640" width="240" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="batt" value="&lt;b&gt;Motor supply / battery&lt;/b&gt;&lt;br&gt;to L298N +12V and GND&lt;br&gt;chemistry + voltage: unverified&lt;br&gt;(+12V is the terminal label)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
+        <mxCell id="batt" value="&lt;b&gt;LiPo 4S 14.8 V, 2800 mAh&lt;/b&gt;&lt;br&gt;to L298N +12V and GND&lt;br&gt;and the buck converter input&lt;br&gt;(16.8 V full; 12 V motors)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="40" y="870" width="300" height="80" as="geometry" />
         </mxCell>
         <mxCell id="kill" value="&lt;b&gt;Physical cutoff switch&lt;/b&gt;&lt;br&gt;README: keep one within reach,&lt;br&gt;the only true kill switch&lt;br&gt;(fitted? unverified)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="400" y="870" width="300" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="reg" value="&lt;b&gt;Servo rail 5-6 V&lt;/b&gt;&lt;br&gt;&quot;from the motor supply (or its own&lt;br&gt;5-6 V rail)&quot;; regulator / BEC&lt;br&gt;assumed, not in the repo" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
+        <mxCell id="reg" value="&lt;b&gt;Buck converter&lt;/b&gt;&lt;br&gt;LiPo in, 5-6 V out&lt;br&gt;(HS-685MG: 6 V max)&lt;br&gt;feeds the servo" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="760" y="870" width="300" height="80" as="geometry" />
         </mxCell>
         <mxCell id="pd" value="&lt;b&gt;10 kOhm pulldowns ENA, ENB&lt;/b&gt;&lt;br&gt;README recommends them (boot&lt;br&gt;window); fitted: unverified" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="420" y="1030" width="300" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="gndbus" value="&lt;b&gt;Common ground bus&lt;/b&gt;&lt;br&gt;battery -, L298N GND (via the R4 GND wire), R4 GND, servo GND, servo-rail GND" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="gndbus" value="&lt;b&gt;Common ground bus&lt;/b&gt;&lt;br&gt;LiPo -, L298N GND (via the R4 GND wire), R4 GND, buck GND, servo GND" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="40" y="1170" width="1020" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="pwr_note" value="Never power the servo from the R4's 5V pin.&lt;br&gt;Chassis on blocks or motor supply off when uploading." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="pwr_note" value="Never power the servo from the R4&#39;s 5V pin.&lt;br&gt;Chassis on blocks or motor supply off when uploading." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="40" y="1290" width="1020" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="servo" value="&lt;b&gt;Hitec HS-5998MG servo&lt;/b&gt;&lt;br&gt;signal (D11, 50 Hz, 500-2400 us)&lt;br&gt;V+ from the servo rail&lt;br&gt;GND to the common ground&lt;br&gt;stall: 2-3 A" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="servo" value="&lt;b&gt;Hitec HS-685MG servo&lt;/b&gt;&lt;br&gt;signal (D11, 50 Hz, 500-2400 us)&lt;br&gt;V+ from the buck converter&lt;br&gt;GND to the common ground" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1100" y="870" width="300" height="90" as="geometry" />
         </mxCell>
         <mxCell id="pm0" value="&lt;b&gt;RIGHT_EN = 9&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;fontFamily=Courier New;" vertex="1" parent="1">
@@ -1725,7 +1725,7 @@
         <mxCell id="pm_note" value="PWM pins on the R4: D3 D5 D6 D9 D10 D11.&lt;br&gt;Servo on D11 (not D3): keeps the Servo&lt;br&gt;timer off the EN pins." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1440" y="938" width="420" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="hw_hist" value="&lt;b&gt;History&lt;/b&gt;&lt;br&gt;Before: ESP32 DevKit v1 + two IBT-2&lt;br&gt;(BTS7960) bridges; old docs may say&lt;br&gt;ESP32. config.h (UNO R4 WiFi + one&lt;br&gt;L298N) is what is built." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="hw_hist" value="&lt;b&gt;History&lt;/b&gt;&lt;br&gt;Built now: UNO R4 WiFi + one L298N.&lt;br&gt;The ESP32 DevKit v1 and the two&lt;br&gt;IBT-2 (BTS7960) bridges are gone&lt;br&gt;(hardware/legacy-code only)." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1480" y="1060" width="400" height="90" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="PWM right" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=2;endArrow=none;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;jumpStyle=arc;jumpSize=10;" edge="1" parent="1" source="p_d9" target="q_ena">
@@ -1820,50 +1820,50 @@
     </mxGraphModel>
   </diagram>
   <diagram id="acmo-p11" name="11 Vision (planned, not wired)">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="480" math="0" shadow="0">
+    <mxGraphModel dx="1941" dy="1447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="480" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="v_status" value="&lt;b&gt;Status: PLANNED / NOT WIRED&lt;/b&gt;&lt;br&gt;vision/FacePresence.kt and vision/Greetings.kt exist (pure Kotlin) but nothing calls them:&lt;br&gt;no reference from MainActivity or Brain, no VisionPipeline class (only mentioned in comments),&lt;br&gt;no CAMERA permission in the manifest. Only the dependencies are in build.gradle.kts:&lt;br&gt;androidx.camera core / camera2 / lifecycle and ML Kit face detection." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="20" y="30" width="1180" height="90" as="geometry" />
+        <mxCell id="v_status" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Status: PLANNED / NOT WIRED&lt;/b&gt;&lt;br&gt;vision/FacePresence.kt and vision/Greetings.kt exist (pure Kotlin) but nothing calls them:&lt;br&gt;no reference from MainActivity or Brain, no VisionPipeline class (only mentioned in comments),&lt;br&gt;no CAMERA permission in the manifest. Only the dependencies are in build.gradle.kts:&lt;br&gt;androidx.camera core / camera2 / lifecycle and ML Kit face detection." vertex="1">
+          <mxGeometry height="90" width="1180" x="20" y="30" as="geometry" />
         </mxCell>
-        <mxCell id="v_cam" value="&lt;b&gt;Front camera (CameraX)&lt;/b&gt;&lt;br&gt;dependency only&lt;br&gt;no permission yet" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="20" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_cam" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" value="&lt;b&gt;Front camera (CameraX)&lt;/b&gt;&lt;br&gt;dependency only&lt;br&gt;no permission yet" vertex="1">
+          <mxGeometry height="90" width="290" x="20" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_mlkit" value="&lt;b&gt;ML Kit face detection&lt;/b&gt;&lt;br&gt;dependency only" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="338" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_mlkit" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" value="&lt;b&gt;ML Kit face detection&lt;/b&gt;&lt;br&gt;dependency only" vertex="1">
+          <mxGeometry height="90" width="290" x="338" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_pipe" value="&lt;b&gt;VisionPipeline&lt;/b&gt;&lt;br&gt;does not exist yet&lt;br&gt;would map faces -&amp;gt; Seen" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="656" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_pipe" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" value="&lt;b&gt;VisionPipeline&lt;/b&gt;&lt;br&gt;does not exist yet&lt;br&gt;would map faces -&amp;gt; Seen" vertex="1">
+          <mxGeometry height="90" width="290" x="656" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_fp" value="&lt;b&gt;FacePresence.feed(faces, t, busy)&lt;/b&gt;&lt;br&gt;exists, unit-testable&lt;br&gt;-&amp;gt; Arrival(people, smiling)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="974" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_fp" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;FacePresence.feed(faces, t, busy)&lt;/b&gt;&lt;br&gt;exists, unit-testable&lt;br&gt;-&amp;gt; Arrival(people, smiling)" vertex="1">
+          <mxGeometry height="90" width="290" x="974" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_gr" value="&lt;b&gt;Greetings&lt;/b&gt;&lt;br&gt;exists: fixed lines&lt;br&gt;ONE / GROUP / SMILING (Line)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="1292" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_gr" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Greetings&lt;/b&gt;&lt;br&gt;exists: fixed lines&lt;br&gt;ONE / GROUP / SMILING (Line)" vertex="1">
+          <mxGeometry height="90" width="290" x="1292" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_brain" value="&lt;b&gt;Brain.say(line) like a console line&lt;/b&gt;&lt;br&gt;not wired&lt;br&gt;-&amp;gt; ElevenLabs (eleven_v3)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1610" y="180" width="290" height="90" as="geometry" />
+        <mxCell id="v_brain" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;dashed=1;" value="&lt;b&gt;Brain.say(line) like a console line&lt;/b&gt;&lt;br&gt;not wired&lt;br&gt;-&amp;gt; ElevenLabs (eleven_v3)" vertex="1">
+          <mxGeometry height="90" width="290" x="1610" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="v_rules" value="&lt;b&gt;FacePresence rules (constants in the code)&lt;/b&gt;&lt;br&gt;a face counts if width &amp;gt;= 12 % of the frame, |yaw| &amp;lt;= 25 deg, |pitch| &amp;lt;= 20 deg&lt;br&gt;it must stay 800 ms (DWELL_MS) to be an arrival; lost after 1.5 s (LOST_MS)&lt;br&gt;20 s cooldown between greetings; tracks forgotten after 60 s&lt;br&gt;smiling if ML Kit's probability &amp;gt;= 0.7; no greeting while ACMO is busy" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="20" y="320" width="900" height="90" as="geometry" />
+        <mxCell id="v_rules" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;FacePresence rules (constants in the code)&lt;/b&gt;&lt;br&gt;a face counts if width &amp;gt;= 12 % of the frame, |yaw| &amp;lt;= 25 deg, |pitch| &amp;lt;= 20 deg&lt;br&gt;it must stay 800 ms (DWELL_MS) to be an arrival; lost after 1.5 s (LOST_MS)&lt;br&gt;20 s cooldown between greetings; tracks forgotten after 60 s&lt;br&gt;smiling if ML Kit&#39;s probability &amp;gt;= 0.7; no greeting while ACMO is busy" vertex="1">
+          <mxGeometry height="90" width="900" x="20" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="v_greet" value="&lt;b&gt;Greetings (fixed on purpose while the camera is tuned)&lt;/b&gt;&lt;br&gt;spoken word for word in the ElevenLabs voice (eleven_v3), no [tags]&lt;br&gt;every line invites &quot;hey ACMO&quot;: a greeting does not listen&lt;br&gt;Gemini-written greetings are a later step (per the code comment)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" vertex="1" parent="1">
-          <mxGeometry x="960" y="320" width="920" height="80" as="geometry" />
+        <mxCell id="v_greet" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;" value="&lt;b&gt;Greetings (fixed on purpose while the camera is tuned)&lt;/b&gt;&lt;br&gt;spoken word for word in the ElevenLabs voice (eleven_v3), no [tags]&lt;br&gt;every line invites &quot;hey ACMO&quot;: a greeting does not listen&lt;br&gt;Gemini-written greetings are a later step (per the code comment)" vertex="1">
+          <mxGeometry height="80" width="920" x="960" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_cam" target="v_mlkit">
+        <mxCell id="e1" edge="1" parent="1" source="v_cam" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v_mlkit" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_mlkit" target="v_pipe">
+        <mxCell id="e2" edge="1" parent="1" source="v_mlkit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v_pipe" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_pipe" target="v_fp">
+        <mxCell id="e3" edge="1" parent="1" source="v_pipe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v_fp" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_fp" target="v_gr">
+        <mxCell id="e4" edge="1" parent="1" source="v_fp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v_gr" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="v_gr" target="v_brain">
+        <mxCell id="e5" edge="1" parent="1" source="v_gr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#999999;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v_brain" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

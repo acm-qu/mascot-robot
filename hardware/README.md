@@ -8,6 +8,19 @@ build system here and nothing to install beyond the board packages.
 | --- | --- | --- |
 | [`wheel-control/`](wheel-control/) | Drives the two wheels from an on-screen joystick the board serves itself, over its own Wi-Fi access point, plus named moves (`forward`, `spin_right`, …) over the same HTTP API | Arduino UNO R4 WiFi |
 
+## Parts
+
+| Part | Job |
+| --- | --- |
+| Arduino UNO R4 WiFi | the wheel board; powered and driven by the tablet (Redmi Pad 2) over USB-C |
+| L298N dual H-bridge | drives both wheels |
+| 2 × 12 V DC motors | the wheels |
+| Hitec HS-685MG servo | turns the head |
+| buck converter | steps the LiPo down to 5–6 V for the servo |
+| LiPo, 4S 14.8 V, 2800 mAh | powers the L298N and the buck converter |
+
+Wiring and power notes: [`wheel-control/README.md`](wheel-control/README.md), section 3.
+
 `docs/` holds board reference photos shared across subsystems.
 
 ## Layout

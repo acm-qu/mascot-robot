@@ -279,11 +279,33 @@ sets how hard. `rotateWheel()` writes the direction only with the enable at 0,
 so a motor never sees a reversal under power.
 
 **The servo** sits on `D11` (`SERVO_CONTROL`): signal to `D11`, ground to `GND`,
-and its power to a supply that can take the stall current — a high-torque servo
-like the HS-5998MG can pull two to three amps when it strains, far more than the
-board's 5V pin will give, so power it from the motor supply (or its own 5–6 V
-rail) with a common ground, never from the R4. `servo.ino`
+and its power from the buck converter — a metal-gear servo like the Hitec
+HS-685MG pulls far more current when it strains than the board's 5V pin will
+give, so it never runs from the R4. `servo.ino`
 drives it through the Arduino **Servo** library (the R4 has no LEDC peripheral).
+
+### Power
+
+| Part | Powered from |
+|---|---|
+| Arduino UNO R4 WiFi | the tablet (Redmi Pad 2), over the same USB-C cable that carries the serial link |
+| L298N (`+12V` / `GND`) | the LiPo: 4S, 14.8 V nominal, 2800 mAh |
+| two 12 V DC motors | the L298N's `OUT1`–`OUT4` |
+| buck converter | the LiPo; output set to 5–6 V |
+| Hitec HS-685MG servo | the buck converter's output |
+
+Every ground is common: LiPo −, L298N `GND`, buck `GND`, servo `GND` and the
+R4's `GND`.
+
+- **The motors are 12 V, the pack is not.** A full 4S pack is 16.8 V and the
+  L298N drops about 2 V, so at full duty a motor sees close to 15 V. If the
+  motors run hot, lower `MAX_PWM` in `config.h` (about 200 keeps them near 12 V
+  on a full pack).
+- **The servo's limit is 6 V.** Set the buck's output with a multimeter before
+  the servo is plugged in.
+- **Nothing in the firmware watches the battery.** Stop and charge at about
+  3.5 V a cell (14 V for the pack); a plug-in LiPo alarm on the balance lead
+  does this cheaply.
 
 **Still free on this board:** the analog pins `A0`–`A5`, `D3`~, `D5`~, `D6`~,
 `D12`, and `D0`/`D1` if you do not use `Serial1` for a wired voice module. `D13`
@@ -291,7 +313,7 @@ is the on-board LED.
 
 **Before the L298N** each wheel had its own IBT-2 (BTS7960) bridge on twelve
 signals, and before this board the whole sketch ran on a 30-pin ESP32 DevKit v1.
-Neither build is kept in this folder.
+Neither is used any more; their code is only in `hardware/legacy-code/`.
 
 ### UNO R4 pin constraints
 

@@ -5,15 +5,16 @@ tablet for a face on a small two-wheeled chassis. Say its name and it looks up,
 listens, and talks back — with a face that acts out every sentence.
 
 ```
-        ┌──────────────────────── tablet ────────────────────────┐
+        ┌──────────────── tablet: Redmi Pad 2 ────────────────────┐
         │  ACMO face app (Kotlin)                                 │
-        │  "hey ACMO" ─▶ record ─▶ Gemini transcribe ─▶ Gemini    │
-        │  flash-lite ─▶ [feeling + text]… ─▶ face + voice        │
+        │  "hey ACMO" ─▶ Gemini Live writes the answer ─▶         │
+        │  ElevenLabs v3 speaks it ─▶ face + voice                │
         └───────────────────────┬─────────────────────────────────┘
-                                │  (future: GET /move?name=spin_right)
+                                │  USB-C: face words + the board's power
         ┌───────────────────────┴───── chassis ───────────────────┐
-        │  ESP32 DevKit v1 ── two IBT-2 bridges ── two wheels      │
-        │  own Wi-Fi AP, joystick web page, named moves over HTTP  │
+        │  Arduino UNO R4 WiFi ── L298N ── two 12 V motors        │
+        │  buck converter ── Hitec HS-685MG head servo            │
+        │  LiPo 4S 14.8 V 2800 mAh powers the L298N and the buck  │
         └─────────────────────────────────────────────────────────┘
 ```
 
