@@ -80,8 +80,8 @@ mascot-robot/
     │   ├── MainActivity.kt           the one screen: kiosk mode, mic permission, tap gestures
     │   ├── Brain.kt                  state machine: IDLE -> LISTENING -> THINKING -> SPEAKING -> IDLE
     │   ├── face/                     FaceView (Canvas), Expression (the 8 faces), FaceTheme
-    │   ├── voice/                    MicPipeline (wake word + prompt capture), WakeWord, Speaker (TTS), Wav
-    │   ├── gemini/                   GeminiClient (transcribe + reply), Personality, Reply
+    │   ├── voice/                    MicPipeline (wake word + mic stream), WakeWord, ElevenLabs, AudioOut, Speaker (TTS)
+    │   ├── gemini/                   LiveSession (the Gemini Live WebSocket), LiveMessage, Personality
     │   └── settings/                 Settings (prefs) and the SettingsPanel card
     ├── app/src/main/res/             layouts, the JetBrains Mono font, colours, launcher icon
     ├── app/src/main/assets/model-en-us/   the Vosk wake-word model, downloaded at build time
@@ -95,14 +95,19 @@ mascot-robot/
 1. **Idle.** The face blinks and glances around. A Vosk recogniser on the
    tablet listens for "ACMO" — strictly, for the sound-alikes its small
    vocabulary can produce — with a grammar that ignores everything else.
-2. **Wake.** The face goes *excited* and the same microphone stream becomes the
-   prompt recording. It stops after about a second of silence.
-3. **Think.** The recording goes to `gemini-3.5-transcribe`; the transcript goes
-   to `gemini-3.5-flash-lite` with ACMO's personality and a JSON schema whose
-   `feeling` enum is exactly the face's eight expressions.
-4. **Speak.** Each segment sets the face and is read by Android's text-to-speech;
-   the mouth animates while there is sound. Then back to idle, with the
-   conversation remembered for ten minutes.
+2. **Wake.** The face goes *excited* and the same microphone stream goes live
+   to **Gemini Live** (`gemini-3.8-live`, over a WebSocket). There is no
+   separate transcription step: Gemini hears the audio itself and decides you
+   have finished after 0.8 s of quiet.
+3. **Think.** Gemini writes its whole answer as text and hands it over in one
+   `say` tool call, with one feeling per sentence chosen from the face's eight
+   expressions. It makes no audio of its own.
+4. **Speak.** ElevenLabs `eleven_v3` speaks the answer in ACMO's voice. As each
+   sentence starts playing, the face changes and the feeling goes over USB to
+   the wheel board, which moves the head and wheels; the mouth follows the
+   sound. The conversation is remembered for a few minutes.
+
+Prompts, models, voice and timings are all set in [`acmo.conf`](acmo.conf).
 
 ## License
 

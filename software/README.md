@@ -2,17 +2,18 @@
 
 The mascot robot's face: an Android tablet app that shows exactly one thing, a
 face, and talks. Say **"hey ACMO"**, it perks up and listens; say what you want;
-it thinks with Gemini and answers out loud, acting out every sentence with one of
-eight expressions.
+it thinks with Gemini Live and answers out loud in its ElevenLabs voice, acting
+out every sentence with one of eight expressions.
 
 ```
- microphone ─▶ Vosk, on the tablet ──"hey ACMO"──▶ record until you stop talking
-                                                              │ WAV
-                                                              ▼
-                              gemini-3.5-transcribe ──text──▶ gemini-3.5-flash-lite
-                                                                        │ {segments:[{feeling,text},…]}
-                                                                        ▼
-                                      the face shows `feeling` while Android TTS says `text`
+ microphone ─▶ Vosk, on the tablet ──"hey ACMO"──▶ stream the mic, live
+                                                          │ 16 kHz PCM over a WebSocket
+                                                          ▼
+                     gemini-3.8-live: hears it, notices you stopped, writes the answer
+                                                          │ say {text, feelings[one per sentence]}
+                                                          ▼
+                     ElevenLabs eleven_v3 speaks the text; at each sentence the face
+                     changes and the feeling goes over USB to the wheel board
 ```
 
 Nothing but the face is ever on screen. Five taps in the top-left corner open a
@@ -32,18 +33,20 @@ software/
 │   │   ├── Expression.kt        the eight expressions: eye poses + glyphs, ported from the design
 │   │   └── FaceTheme.kt         light/dark palettes; the accent is the "primary colour"
 │   ├── voice/
-│   │   ├── MicPipeline.kt       one mic thread: wake-word listening, then prompt capture with endpointing
+│   │   ├── MicPipeline.kt       one mic thread: wake-word listening, then streaming the mic to Gemini Live
 │   │   ├── WakeWord.kt          the Vosk grammar of "ACMO" sound-alikes and the trigger rule
 │   │   ├── ModelInstaller.kt    unpacks the Vosk model from assets on first run
-│   │   ├── Speaker.kt           Android text-to-speech as one suspending call per sentence
-│   │   ├── ElevenLabs.kt        the console's voice: ElevenLabs text-to-speech, streamed as 24 kHz PCM with timing
-│   │   ├── MouthGate.kt         RMS per 20 ms window of the voice -> when the mouth opens, closes, and how wide
-│   │   └── Wav.kt               the 44-byte header Gemini wants
+│   │   ├── Speaker.kt           Android text-to-speech, only for apologies when the session cannot talk
+│   │   ├── ElevenLabs.kt        ACMO's voice: ElevenLabs eleven_v3, streamed as 24 kHz PCM with timing
+│   │   ├── AudioOut.kt          plays the voice and fires face cues when the sound is heard
+│   │   ├── VoiceEffect.kt       the robotic ring-modulator timbre
+│   │   └── MouthGate.kt         RMS per 20 ms window of the voice -> when the mouth opens, closes, and how wide
 │   ├── gemini/
-│   │   ├── GeminiClient.kt      transcribe() and reply(), both over the Interactions API
-│   │   ├── Personality.kt       who ACMO is (the system instruction) and the JSON schema of a reply
-│   │   └── Reply.kt             Segment(feeling, text) and the parser
+│   │   ├── LiveSession.kt       the Gemini Live WebSocket: mic audio in, the say call out
+│   │   ├── LiveMessage.kt       parses what Gemini Live sends back
+│   │   └── Personality.kt       the session setup: model, system prompt, the say tool (all from acmo.conf)
 │   ├── settings/
+│   │   ├── SelfTest.kt          the Test button: board, Vosk model, Gemini and ElevenLabs checks
 │   │   ├── Settings.kt          SharedPreferences: theme, conversation, dev mode, remote, swatch, brightness
 │   │   └── SettingsPanel.kt     the card's controls
 │   └── remote/
@@ -57,7 +60,7 @@ software/
 │   ├── font/                    JetBrains Mono Bold, the glyph face
 │   └── values/, drawable/, mipmap-*/
 ├── app/src/main/assets/model-en-us/   the Vosk model — downloaded at build time, not in git
-├── app/src/test/                unit tests for the reply parser, the wake trigger and the WAV header
+├── app/src/test/                JVM unit tests (config, wake word, Live messages, ElevenLabs, faces, self-test, ...)
 ├── app/build.gradle.kts         the API keys from local.properties into BuildConfig; ../acmo.conf onto the classpath; the model download task
 ├── gradle/libs.versions.toml    every version pin
 └── NOTICE.md                    third-party licenses
@@ -220,19 +223,20 @@ this is on. Switch it off in the settings card at a venue you do not trust.
 
 ## The reply format
 
-The model does not answer in prose. It is asked for JSON, and the Interactions
-API's `response_format` enforces a schema in which every segment's `feeling` is
-an enum built from `Expression` — so the face can always show what the model
-picked, and a typo or an invented feeling cannot reach the screen:
+Gemini Live does not speak. Its session offers one tool, `say`, and the model
+answers by calling it once with the whole reply as text and one feeling per
+sentence. The feelings are an enum built from `Expression`, so a typo or an
+invented feeling cannot reach the screen:
 
 ```json
-{ "language": "en",
-  "segments": [ { "feeling": "excited", "text": "Hi Hakim! Nice to meet you!" },
-                { "feeling": "happy",   "text": "Why do robots never panic?" },
-                { "feeling": "passionate", "text": "Nerves of steel!" } ] }
+{ "name": "say",
+  "args": { "text": "Hi Hakim! Nice to meet you! Why do robots never panic? Nerves of steel!",
+            "feelings": ["excited", "happy", "passionate"] } }
 ```
 
-`Brain` walks the segments: set the face, speak the sentence, next. The speaking
+The call is never answered, so Gemini never goes on to make audio; `Brain`
+closes that session and sends the text to ElevenLabs `eleven_v3` as one line.
+Each feeling becomes a face cue where its sentence begins in the audio. The speaking
 mouth follows the sound itself: `voice/MouthGate.kt` measures the RMS level of
 every 20 ms window of PCM on its way to the player, and the mouth opens above
 -42 dBFS, closes below -50 dBFS once the quiet has lasted 160 ms, and cycles big
@@ -241,10 +245,9 @@ A pause shows the face's own mouth; the expression itself does not change. The
 changes are cued on the playback head like the face tags, so they land when the
 sound is heard, not when it is streamed.
 
-The personality lives in `Personality.SYSTEM` — edit it there. Two rules in it
+The personality lives in `prompt.character` and `prompt.say` in [`acmo.conf`](../acmo.conf) — edit it there. Two rules in it
 matter more than the rest: no emoji or markdown (everything is read aloud), and
-short segments (a segment is one face, and a face should change every sentence
-or two).
+short sentences (each sentence gets its own face).
 
 ## The face
 
@@ -289,12 +292,8 @@ The rest are still constants in the code:
 | --- | --- | --- |
 | `WakeWord.VARIANTS` | The sound-alikes the wake-word grammar accepts. Watch `adb logcat -s MicPipeline` for `wake heard:` lines and add what your voice produces. | `ack mo, ak mo, ac mo, hack mo, back mo, act mo, acme` |
 | `WakeWord.acceptBareMo` | Also wake on a bare `mo`. More wakes, and the odd false one ("tell me more"). | `false` |
-| `MicPipeline.NO_SPEECH_MS` | How long after the wake word speech must begin. | 4000 |
-| `MicPipeline.END_SILENCE_MS` | Quiet that ends the prompt. | 900 |
-| `MicPipeline.MAX_PROMPT_MS` | Longest prompt. | 12000 |
+| `MicPipeline.NO_SPEECH_MS` | How long after the wake word speech must begin. | 5000 |
 | `MicPipeline.MIN_THRESHOLD` / `THRESHOLD_GAIN` | Speech is `GAIN ×` the ambient RMS, never below `MIN`. Raise `MIN` in a loud room; lower it if the tablet's mic is quiet. | 400 / 3.5 |
-| `GeminiClient.THINKING_LEVEL` | `minimal`, `low`, `medium`, `high`. Minimal answers in about a second. | `minimal` |
-| `GeminiClient.MAX_OUTPUT_TOKENS` | Cap on a reply. | 600 |
 | `FaceView.speakSpeedMs`, `eyeSize`, `blinkEnabled` | The design's props. | 110, 1.0, true |
 | `Speaker` pitch / rate | `setPitch(1.1f)`, `setSpeechRate(1.0f)` in its init. | |
 | `Tags.WORDS` | The bracketed words that change the face, built from the `EXTRAS` table in `Tags.kt`. Add a synonym there, and to `TAG_WORDS` in `remote/lib/acmo.ts` so the console shows it (`npm run lint` fails while they disagree). | the table in *Remote console* |

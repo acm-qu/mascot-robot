@@ -9,11 +9,7 @@ ACMO is the ACM QU mascot robot's face. It has three parts:
 - **`remote/`**: a Next.js operator console that POSTs lines for the tablet to speak in an ElevenLabs voice. It is not part of the Gradle build; `settings.gradle.kts` includes only `:app`.
 - **`kneedle/`**: an old experiment (natural language → `needle` model → serial letter → Arduino). It is outside the build and refers to `GeminiClient`, which no longer exists. Treat it as dead code unless asked.
 
-`README.md` is detailed and mostly accurate. Two parts are stale:
-- Its top diagram and its `gemini/` file list (`GeminiClient.kt`, `Reply.kt`, `Wav.kt`) describe the old transcribe-then-reply pipeline.
-- The tuning rows that name `GeminiClient.*` describe the same old pipeline.
-
-The current code uses a Gemini Live WebSocket session instead (see the next section).
+`README.md` is detailed and describes the current Gemini Live + ElevenLabs v3 pipeline.
 
 ## Commands
 
