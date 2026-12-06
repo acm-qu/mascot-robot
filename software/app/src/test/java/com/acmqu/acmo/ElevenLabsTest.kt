@@ -125,6 +125,24 @@ class ElevenLabsTest {
     }
 
     @Test
+    fun `a language goes as language_code, and none is sent without one`() {
+        server.enqueue(MockResponse().setBody(""))
+        server.enqueue(MockResponse().setBody(""))
+        val urdu = RecordingSink()
+        client().stream("میں ACMO ہوں۔", urdu, language = "ur")
+        assertTrue(urdu.done.await(5, TimeUnit.SECONDS))
+        val body = JSONObject(server.takeRequest().body.readUtf8())
+        assertEquals("ur", body.getString("language_code"))
+        assertEquals("میں ACMO ہوں۔", body.getString("text"))   // the text itself is left alone
+
+        // A console line names no language: ElevenLabs tells it from the text, as before.
+        val console = RecordingSink()
+        client().stream("Hello there", console)
+        assertTrue(console.done.await(5, TimeUnit.SECONDS))
+        assertFalse(JSONObject(server.takeRequest().body.readUtf8()).has("language_code"))
+    }
+
+    @Test
     fun `the audio arrives decoded, in order, then finish`() {
         val a = pcm(3000)
         val b = pcm(5000, 7)

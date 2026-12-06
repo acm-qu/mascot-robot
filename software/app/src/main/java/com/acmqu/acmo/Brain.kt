@@ -341,7 +341,7 @@ class Brain(
             if (current()) Log.i(TAG, "session ready")
         }
 
-        override fun onSay(feelings: List<Expression>, words: String) {
+        override fun onSay(feelings: List<Expression>, words: String, language: String?) {
             if (!current() || (state != State.LISTENING && state != State.THINKING)) return
             val text = words.trim()
             val asked = heard.trim().toString().ifEmpty { typed }
@@ -359,7 +359,7 @@ class Brain(
             Log.i(TAG, "faces: ${feelings.joinToString(" ") { it.label }}")
             turns += asked
             turns += text
-            reply?.say(text)
+            reply?.say(text, language)
         }
 
         override fun onFaces(feelings: List<Expression>) {
@@ -513,15 +513,19 @@ class Brain(
             if (o != null) o.finish() else fail("no audio for the reply")
         }
 
-        /** Gemini's whole answer, for the ElevenLabs voice. */
-        fun say(text: String) {
+        /**
+         * Gemini's whole answer, for the ElevenLabs voice, in [language]: the ISO 639-1 code Gemini tagged it
+         * with, or null for ElevenLabs to tell from the text.
+         */
+        fun say(text: String, language: String?) {
             if (dropped) return
             val el = eleven ?: return fail("no ElevenLabs key")
             val o = player()
             // The first sentence's face is on already; each one after it, where ElevenLabs gets to it.
             val cues = FaceCues(Sentence.pauses(text).mapIndexedNotNull { i, at -> faces.getOrNull(1 + i)?.let { FaceTag("", at, it) } })
-            Log.i(TAG, "reply in the ElevenLabs voice: \"$text\"")
-            call = el.stream(text, sink = object : ElevenLabs.Sink {
+            // The language is logged with the text, so a code that does not match the words shows in logcat.
+            Log.i(TAG, "reply in the ElevenLabs voice, language ${language ?: "not named"}: \"$text\"")
+            call = el.stream(text, language = language, sink = object : ElevenLabs.Sink {
                 override fun timed(atByte: LongArray) {
                     for (c in cues.feed(atByte)) cueVoice(o, c.atByte, c.feeling)
                 }

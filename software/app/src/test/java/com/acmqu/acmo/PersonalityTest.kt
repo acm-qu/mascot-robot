@@ -2,8 +2,11 @@ package com.acmqu.acmo
 
 import com.acmqu.acmo.face.Expression
 import com.acmqu.acmo.gemini.Personality
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,5 +67,55 @@ class PersonalityTest {
         assertFalse(s.has("sessionResumption"))
         assertTrue(s.has("inputAudioTranscription"))
         for (e in Expression.entries) assertTrue(e.label, Personality.SAY_SYSTEM.contains(e.label))
+    }
+
+    @Test
+    fun `the say tool makes Gemini tag its answer with one of ACMO's language codes`() {
+        val params = Personality.setup(null, says = true).getJSONObject("setup").getJSONArray("tools").getJSONObject(0)
+            .getJSONArray("functionDeclarations").getJSONObject(0).getJSONObject("parameters")
+        val enum = params.getJSONObject("properties").getJSONObject("language").getJSONArray("enum")
+        assertEquals(Personality.LANGUAGES.keys.toList(), (0 until enum.length()).map { enum.getString(it) })
+        val required = params.getJSONArray("required")
+        assertTrue((0 until required.length()).any { required.getString(it) == "language" })
+        // Both prompts name every language, so what the prompt allows and what the tool offers agree.
+        for (name in Personality.LANGUAGES.values) {
+            assertTrue(name, Personality.SYSTEM.contains(name))
+            assertTrue(name, Personality.SAY_SYSTEM.contains(name))
+        }
+    }
+
+    @Test
+    fun `the real conf speaks the four languages, with Arabic and Urdu told apart by code`() {
+        assertEquals(listOf("en", "ar", "bn", "ur"), Personality.LANGUAGES.keys.toList())
+        assertTrue(Personality.SAY_SYSTEM.contains("English, Arabic, Bangla (Bengali) or Urdu"))
+    }
+
+    @Test
+    fun `the language Gemini sends is one of ACMO's codes, tidied, or none`() {
+        assertEquals("ur", Personality.languageOf(JSONObject("""{"language":"ur"}""")))
+        assertEquals("ur", Personality.languageOf(JSONObject("""{"language":" UR-pk "}""")))
+        assertEquals("bn", Personality.languageOf(JSONObject("""{"language":"bn_BD"}""")))
+        assertNull(Personality.languageOf(JSONObject("""{"language":"xx"}""")))   // not one of ACMO's
+        assertNull(Personality.languageOf(JSONObject("""{"language":"urd"}""")))   // ISO 639-2, not 639-1
+        assertNull(Personality.languageOf(JSONObject("{}")))
+    }
+
+    @Test
+    fun `the languages line is a two-letter code and a name per entry`() {
+        assertEquals(
+            mapOf("en" to "English", "bn" to "Bangla (Bengali)"),
+            Personality.languages(" en English ,BN Bangla (Bengali),"),
+        )
+        assertThrows(IllegalArgumentException::class.java) { Personality.languages("English") }   // no name after it
+        assertThrows(IllegalArgumentException::class.java) { Personality.languages("eng English") }   // ElevenLabs refuses three letters
+        assertThrows(IllegalArgumentException::class.java) { Personality.languages("en English, en Englisch") }
+        assertThrows(IllegalArgumentException::class.java) { Personality.languages(" , ") }
+    }
+
+    @Test
+    fun `names are listed the way a sentence lists them`() {
+        assertEquals("English", Personality.spoken(listOf("English")))
+        assertEquals("English or Urdu", Personality.spoken(listOf("English", "Urdu")))
+        assertEquals("English, Arabic or Urdu", Personality.spoken(listOf("English", "Arabic", "Urdu")))
     }
 }
