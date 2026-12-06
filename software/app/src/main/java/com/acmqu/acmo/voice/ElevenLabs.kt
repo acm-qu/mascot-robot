@@ -90,9 +90,15 @@ class ElevenLabs(
     /**
      * Starts streaming [text] into [sink]; a `[tag]` in it is direction for the voice. Cancel the
      * returned call to stop; the sink then hears nothing more. No previous_text: eleven_v3 answers 400 to it.
+     *
+     * [language], an ISO 639-1 code, goes as language_code, so text in a script several languages share
+     * (Arabic and Urdu) is read in the right one; ElevenLabs ignores a code its model cannot speak. Null
+     * sends none and leaves ElevenLabs to tell the language from the text, as it does for the console's lines.
      */
-    fun stream(text: String, sink: Sink): Call {
-        val body = JSONObject().put("text", text).put("model_id", MODEL).toString()
+    fun stream(text: String, sink: Sink, language: String? = null): Call {
+        val body = JSONObject().put("text", text).put("model_id", MODEL)
+            .apply { if (language != null) put("language_code", language) }
+            .toString()
         val request = Request.Builder()
             .url(url)
             .header("xi-api-key", apiKey)

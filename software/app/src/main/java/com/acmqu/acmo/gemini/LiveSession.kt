@@ -41,8 +41,11 @@ class LiveSession(
         /** The model planned the faces for the answer it is about to speak. */
         fun onFaces(feelings: List<Expression>)
 
-        /** A [Personality.SAY_TOOL] session's whole answer: [text], one of [feelings] per sentence. Its call is left unanswered. */
-        fun onSay(feelings: List<Expression>, text: String)
+        /**
+         * A [Personality.SAY_TOOL] session's whole answer: [text] in [language] (one of [Personality.LANGUAGES]'
+         * codes, or null when Gemini named none of them), one of [feelings] per sentence. Its call is left unanswered.
+         */
+        fun onSay(feelings: List<Expression>, text: String, language: String?)
 
         /** A chunk of the model's speech. [bytesBefore] is how much of this reply came before it. Socket
          * thread. The listener may modify [pcm] in place. */
@@ -182,7 +185,8 @@ class LiveSession(
                     // Never answered: the model waits for the answer, so it never goes on to speak.
                     val faces = Faces.parse(call.args)
                     val text = call.args.optString("text")
-                    main.post { listener.onSay(faces, text) }
+                    val language = Personality.languageOf(call.args)
+                    main.post { listener.onSay(faces, text, language) }
                     continue
                 }
                 if (call.name == Personality.FACES_TOOL) {

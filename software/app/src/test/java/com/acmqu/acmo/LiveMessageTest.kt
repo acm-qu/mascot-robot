@@ -81,11 +81,13 @@ class LiveMessageTest {
     }
 
     @Test
-    fun `sentences end on english and arabic punctuation`() {
+    fun `sentences end on english, arabic, bangla and urdu punctuation`() {
         assertTrue(Sentence.endsIn(" attracts bugs!"))
         assertTrue(Sentence.endsIn("prefer dark mode?"))
         assertTrue(Sentence.endsIn(" ما أحفظ شغلي."))
         assertTrue(Sentence.endsIn("ليش المبرمج بيكره الطبيعة؟ "))
+        assertTrue(Sentence.endsIn(" সেখানে অনেক বাগ।"))   // the dari, Bangla's full stop
+        assertTrue(Sentence.endsIn(" وہاں بہت سارے بگ ہیں۔"))   // Urdu's full stop, not Arabic's dot
         assertFalse(Sentence.endsIn(" Because light"))
         assertFalse(Sentence.endsIn(""))
     }
@@ -98,6 +100,8 @@ class LiveMessageTest {
         assertEquals(emptyList<Int>(), Sentence.pauses("Done!  "))   // nothing follows
         assertEquals(emptyList<Int>(), Sentence.pauses(""))
         assertEquals(listOf(4), Sentence.pauses("ليش؟ لأن"))
+        assertEquals(listOf(9), Sentence.pauses("অনেক বাগ। হাহা"))   // each vowel sign is a code point of its own
+        assertEquals(listOf(4), Sentence.pauses("ہاں۔ اچھا"))
         assertEquals(listOf(2), Sentence.pauses("🤖! Hi"))   // the robot emoji is one code point
     }
 
@@ -111,5 +115,7 @@ class LiveMessageTest {
         assertEquals(0, Sentence.whole(" Because light"))
         assertEquals(0, Sentence.whole(""))
         assertEquals(4, Sentence.whole("ليش؟ لأن"))
+        assertEquals(9, Sentence.whole("অনেক বাগ। হাহা"))
+        assertEquals(4, Sentence.whole("ہاں۔ اچھا"))
     }
 }

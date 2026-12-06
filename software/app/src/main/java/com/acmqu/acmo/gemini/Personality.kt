@@ -36,9 +36,51 @@ object Personality {
 
     val FEELINGS: List<String> = Expression.entries.map { it.label }
 
+    /**
+     * The languages ACMO speaks, from acmo.conf's `languages`: an ISO 639-1 code to the name the prompts use,
+     * in the file's order. The codes are what the say tool lets Gemini pick and what ElevenLabs is told
+     * (its language_code takes ISO 639-1); the names fill `{languages}` in the prompts. Both come from the one
+     * line, so the languages the prompt names and the codes Gemini can tag them with cannot drift apart --
+     * a drift would have ElevenLabs force a wrong language onto the text.
+     */
+    val LANGUAGES: Map<String, String> = languages(AcmoConfig.string("languages"))
+
+    /**
+     * Parses `en English, ar Arabic, ...`: comma-separated entries, each a two-letter code, a space, then the
+     * language's name. Anything else fails loudly, the way a missing key does: a three-letter code such as
+     * `eng` is one ElevenLabs refuses, and a nameless one would leave a gap in the prompt.
+     */
+    fun languages(value: String): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        for (entry in value.split(',').map { it.trim() }.filter { it.isNotEmpty() }) {
+            val code = entry.substringBefore(' ').lowercase()
+            val name = entry.substringAfter(' ', "").trim()
+            require(code.length == 2 && code.all { it in 'a'..'z' } && name.isNotEmpty()) {
+                "acmo.conf: '$entry' in languages is not a two-letter ISO 639-1 code followed by a name"
+            }
+            require(out.put(code, name) == null) { "acmo.conf: '$code' is in languages twice" }
+        }
+        require(out.isNotEmpty()) { "acmo.conf: languages names no language" }
+        return out
+    }
+
+    /** Names the way a sentence lists them: "English", "English or Arabic", "English, Arabic or Urdu". */
+    fun spoken(names: List<String>): String =
+        if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " or " + names.last()
+
+    /**
+     * The say tool's `language` as one of [LANGUAGES]' codes, tidied (" UR-pk " is ur); null when it is
+     * missing or not one of them, and ElevenLabs then tells the language from the text, as it did before
+     * there was a choice.
+     */
+    fun languageOf(args: JSONObject): String? =
+        args.optString("language").trim().lowercase().substringBefore('-').substringBefore('_')
+            .takeIf { it in LANGUAGES }
+
     /** A prompt from acmo.conf with its placeholders filled in: the character, the faces there are, the tools' names. */
     private fun prompt(key: String): String = AcmoConfig.string(key)
         .replace("{character}", AcmoConfig.string("prompt.character"))
+        .replace("{languages}", spoken(LANGUAGES.values.toList()))   // after {character}, which holds it
         .replace("{feeling_rule}", AcmoConfig.string("prompt.feeling_rule"))
         .replace("{feelings}", FEELINGS.joinToString(", "))
         .replace("{faces_tool}", FACES_TOOL)
@@ -74,9 +116,19 @@ object Personality {
                                         .put("type", "ARRAY")
                                         .put("items", JSONObject().put("type", "STRING").put("enum", JSONArray(FEELINGS))),
                                 )
-                                .put("text", JSONObject().put("type", "STRING")),
+                                .put("text", JSONObject().put("type", "STRING"))
+                                .put(
+                                    "language",
+                                    JSONObject()
+                                        .put("type", "STRING")
+                                        .put("enum", JSONArray(LANGUAGES.keys.toList()))
+                                        .put(
+                                            "description",
+                                            "The language of text: " + LANGUAGES.entries.joinToString(", ") { "${it.key} = ${it.value}" } + ".",
+                                        ),
+                                ),
                         )
-                        .put("required", JSONArray().put("feelings").put("text")),
+                        .put("required", JSONArray().put("feelings").put("text").put("language")),
                 )
         } else JSONObject()
             .put("name", FACES_TOOL)

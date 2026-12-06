@@ -88,7 +88,10 @@ object Faces {
 
 /** Where one sentence ends and the face may change. */
 object Sentence {
-    private val enders = setOf('.', '!', '?', '؟', '؛', '。', '！', '？')
+    // A Bangla sentence ends in a dari (।), or a double dari (॥) at the end of a verse, and an Urdu one in
+    // its own full stop (۔), not a dot; Urdu asks with ؟ as Arabic does. Without them every answer in those
+    // languages reads as one long sentence and keeps its first face throughout.
+    private val enders = setOf('.', '!', '?', '؟', '؛', '۔', '।', '॥', '。', '！', '？')
 
     fun endsIn(text: String): Boolean = text.any { it in enders }
 

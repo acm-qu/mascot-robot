@@ -50,6 +50,7 @@ class AcmoConfigTest {
     fun `the real acmo conf has every key the app reads`() {
         listOf(Personality.MODEL, Personality.VOICE, ElevenLabs.MODEL, ElevenLabs.DEFAULT_VOICE_ID)
             .forEach { assertTrue(it.isNotBlank()) }
+        assertTrue(Personality.LANGUAGES.isNotEmpty())   // throws first if an entry is malformed
         assertTrue(Personality.END_OF_SPEECH_MS > 0)
         assertTrue(Brain.MEMORY_MS > 0 && Brain.MAX_LISTEN_MS > 0 && Brain.REPLY_TIMEOUT_MS > 0)
         assertTrue(AudioOut.ROBOT_MIX in 0.0..1.0 && AudioOut.ROBOT_CARRIER_HZ > 0)
